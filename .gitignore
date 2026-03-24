@@ -1,0 +1,17 @@
+# Dependencies - these are huge folders, don't push them
+node_modules/
+
+# Environment variables - contains passwords, never commit
+backend/.env
+frontend/.env
+
+# Build files
+frontend/build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
