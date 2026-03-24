@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
+import { generateVolunteerCertificate } from '../../utils/generateCertificate';
 import { AuthContext } from '../../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
@@ -18,8 +19,6 @@ const VolunteerDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [acceptingId, setAcceptingId] = useState(null);
   const [completingId, setCompletingId] = useState(null);
-
-  // Tab: 'available' | 'mytasks'
   const [activeTab, setActiveTab] = useState('available');
 
   useEffect(() => {
@@ -153,7 +152,7 @@ const VolunteerDashboard = () => {
             <div>
               <h3 className="text-yellow-800 font-bold text-lg mb-1">Account Pending Approval</h3>
               <p className="text-yellow-700">
-                Your account is being reviewed by our admin team. 
+                Your account is being reviewed by our admin team.
                 You will be able to see and accept tasks once approved.
               </p>
             </div>
@@ -196,9 +195,9 @@ const VolunteerDashboard = () => {
           </div>
         </div>
 
-        {/* Only show tasks if approved */}
+        {/* Tasks section - only if approved */}
         {user.isApproved && (
-          <>
+          <div>
             {/* Tabs */}
             <div className="flex gap-2 mb-6 border-b border-gray-200">
               <button
@@ -313,11 +312,17 @@ const VolunteerDashboard = () => {
                 ) : (
                   <div className="space-y-4">
                     {myTasks.map((task) => (
-                      <div key={task._id} className={'bg-white rounded-xl shadow-md p-6 border-2 hover:shadow-lg transition ' +
-                        (task.status === 'Completed' ? 'border-green-200' : 'border-gray-200')
-                      }>
+                      <div
+                        key={task._id}
+                        className={
+                          'bg-white rounded-xl shadow-md p-6 border-2 hover:shadow-lg transition ' +
+                          (task.status === 'Completed' ? 'border-green-200' : 'border-gray-200')
+                        }
+                      >
                         <div className="flex justify-between items-start">
                           <div className="flex-1">
+
+                            {/* Title and badges */}
                             <div className="flex items-center gap-3 mb-2 flex-wrap">
                               <h4 className="text-xl font-bold text-gray-900">{task.title}</h4>
                               <span className={'px-3 py-1 rounded-full text-xs font-semibold ' + getTaskTypeColor(task.taskType)}>
@@ -334,7 +339,11 @@ const VolunteerDashboard = () => {
                                 </span>
                               )}
                             </div>
+
+                            {/* Description */}
                             <p className="text-gray-600 mb-4">{task.description}</p>
+
+                            {/* Details */}
                             <div className="grid md:grid-cols-3 gap-3 text-sm text-gray-600">
                               <div className="flex items-center gap-2">
                                 <FaMapMarkerAlt className="text-purple-500" />
@@ -349,14 +358,31 @@ const VolunteerDashboard = () => {
                                 <span>By: {task.createdBy?.organizationName || task.createdBy?.name}</span>
                               </div>
                             </div>
-                            {task.status === 'Completed' && task.completedAt && (
-                              <p className="text-green-600 text-sm font-semibold mt-2">
-                                Completed on {new Date(task.completedAt).toLocaleDateString()}
-                              </p>
+
+                            {/* Completed info + Certificate button */}
+                            {task.status === 'Completed'  && (
+                              <div className="mt-3">
+                                <p className="text-green-600 text-sm font-semibold">
+                                  Completed on {new Date(task.completedAt).toLocaleDateString()}
+                                </p>
+                                <button
+                                  onClick={() => generateVolunteerCertificate(
+                                    user.name,
+                                    task.title,
+                                    task.taskType,
+                                    task.completedAt,
+                                    task.createdBy?.organizationName || task.createdBy?.name || 'ClothConnect NGO'
+                                  )}
+                                  className="mt-2 flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition text-sm"
+                                >
+                                  🏆 Download Certificate
+                                </button>
+                              </div>
                             )}
+
                           </div>
 
-                          {/* Mark as complete button — only for Accepted tasks */}
+                          {/* Mark as complete button */}
                           {task.status === 'Accepted' && (
                             <button
                               onClick={() => handleCompleteTask(task._id)}
@@ -370,6 +396,7 @@ const VolunteerDashboard = () => {
                               )}
                             </button>
                           )}
+
                         </div>
                       </div>
                     ))}
@@ -377,7 +404,8 @@ const VolunteerDashboard = () => {
                 )}
               </div>
             )}
-          </>
+
+          </div>
         )}
 
         {/* Profile Info when not approved */}

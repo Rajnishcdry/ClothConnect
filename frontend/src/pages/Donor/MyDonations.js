@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
+import { generateDonorCertificate } from '../../utils/generateCertificate';
 import { AuthContext } from '../../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
@@ -411,20 +412,36 @@ const MyDonations = () => {
                 </div>
 
                 {/* Footer */}
-                <div className="text-sm text-gray-600 border-t pt-3">
-                  Posted on {new Date(donation.createdAt).toLocaleDateString()}
-                  {donation.scheduledPickupDate && (
-                    <span className="ml-4">
-                      • Pickup scheduled for: {new Date(donation.scheduledPickupDate).toLocaleDateString()}
-                    </span>
-                  )}
-                  {/* Helpful note for non-pending donations */}
-                  {donation.status !== 'Pending' && (
-                    <span className="ml-4 text-gray-400 italic">
-                      • Edit/Delete not available after scheduling
-                    </span>
-                  )}
-                </div>
+                {/* Footer row */}
+<div className="text-sm text-gray-600 border-t pt-3 flex justify-between items-center">
+  <div>
+    Posted on {new Date(donation.createdAt).toLocaleDateString()}
+    {donation.scheduledPickupDate && (
+      <span className="ml-4">
+        • Pickup scheduled for: {new Date(donation.scheduledPickupDate).toLocaleDateString()}
+      </span>
+    )}
+    {donation.status !== 'Pending' && (
+      <span className="ml-4 text-gray-400 italic">
+        • Edit/Delete not available after scheduling
+      </span>
+    )}
+  </div>
+
+  {/* Certificate download button - only for Delivered donations */}
+  {donation.status === 'Delivered' && (
+    <button
+      onClick={() => generateDonorCertificate(
+        user.name,
+        donation.title,
+        donation.updatedAt
+      )}
+      className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition text-sm flex-shrink-0"
+    >
+      🏆 Download Certificate
+    </button>
+  )}
+</div>
 
               </div>
             ))}

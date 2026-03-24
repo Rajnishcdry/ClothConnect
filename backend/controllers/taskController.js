@@ -1,5 +1,6 @@
-// Add at the top of taskController.js
+// backend/controllers/taskController.js
 const User = require('../models/User');
+const Task = require('../models/Task');
 const { sendTaskAcceptedEmail } = require('../utils/emailService');
 
 // -----------------------------------------------
@@ -37,8 +38,6 @@ const createTask = async (req, res) => {
   }
 };
 
-
-
 // -----------------------------------------------
 // @route   GET /api/tasks/available
 // @desc    Get all open tasks for volunteers to see
@@ -46,10 +45,9 @@ const createTask = async (req, res) => {
 // -----------------------------------------------
 const getAvailableTasks = async (req, res) => {
   try {
-    // Show all open tasks — any volunteer can see them
     const tasks = await Task.find({ status: 'Open' })
       .populate('createdBy', 'name organizationName phone')
-      .sort({ taskDate: 1 }); // Sort by nearest date first
+      .sort({ taskDate: 1 });
 
     return res.status(200).json({ tasks });
 
@@ -118,16 +116,16 @@ const acceptTask = async (req, res) => {
     task.acceptedBy = req.user.id;
     await task.save();
 
-// Send confirmation email to volunteer
-const ngo = await User.findById(task.createdBy);
-sendTaskAcceptedEmail(
-  req.user.email,
-  req.user.name,
-  task.title,
-  task.taskDate,
-  task.location,
-  ngo?.organizationName || ngo?.name || 'ClothConnect NGO'
-).catch(err => console.error('Task accepted email failed:', err.message));
+    // Send confirmation email to volunteer
+    const ngo = await User.findById(task.createdBy);
+    sendTaskAcceptedEmail(
+      req.user.email,
+      req.user.name,
+      task.title,
+      task.taskDate,
+      task.location,
+      ngo?.organizationName || ngo?.name || 'ClothConnect NGO'
+    ).catch(err => console.error('Task accepted email failed:', err.message));
 
     return res.status(200).json({
       message: 'Task accepted successfully!',
@@ -160,6 +158,22 @@ const completeTask = async (req, res) => {
 
     if (task.status !== 'Accepted') {
       return res.status(400).json({ message: 'Task must be accepted before completing.' });
+    }
+
+    // ── Check if task date has passed ──
+    // Volunteer cannot mark complete before the scheduled task date
+    const taskDate = new Date(task.taskDate);
+    const today = new Date();
+
+    // Set both to start of day for fair comparison
+    taskDate.setHours(0, 0, 0, 0);
+    today.setHours(0, 0, 0, 0);
+
+    if (today < taskDate) {
+      return res.status(400).json({
+        message: 'You cannot mark this task as completed before the task date (' +
+          new Date(task.taskDate).toLocaleDateString() + ').',
+      });
     }
 
     task.status = 'Completed';
