@@ -6,7 +6,8 @@ import { toast } from 'react-toastify';
 import { 
   FaSignOutAlt, FaBox, FaTruck, FaCheckCircle, FaSpinner,
   FaEye, FaHandHoldingHeart, FaMapMarkerAlt, FaTasks,
-  FaPlus, FaTrash, FaCalendar, FaUser
+  FaPlus, FaTrash, FaCalendar, FaUser, FaBullhorn,
+  FaMoneyBillWave, FaUsers
 } from 'react-icons/fa';
 
 const NGODashboard = () => {
@@ -35,7 +36,19 @@ const NGODashboard = () => {
   const [creatingTask, setCreatingTask] = useState(false);
   const [deletingTaskId, setDeletingTaskId] = useState(null);
 
-  // Tab: 'donations' | 'tasks'
+  // Campaign states
+  const [campaigns, setCampaigns] = useState([]);
+  const [campaignsLoading, setCampaignsLoading] = useState(true);
+  const [showCreateCampaign, setShowCreateCampaign] = useState(false);
+  const [campaignForm, setCampaignForm] = useState({
+    title: '',
+    description: '',
+    targetAmount: '',
+    endDate: '',
+  });
+  const [creatingCampaign, setCreatingCampaign] = useState(false);
+
+  // Tab: 'donations' | 'tasks' | 'campaigns'
   const [activeTab, setActiveTab] = useState('donations');
 
   useEffect(() => {
@@ -45,6 +58,7 @@ const NGODashboard = () => {
     }
     fetchData();
     fetchTasks();
+    fetchCampaigns();
   }, [user, navigate, token]);
 
   const fetchData = async () => {
@@ -76,6 +90,19 @@ const NGODashboard = () => {
       console.error('Failed to load tasks');
     } finally {
       setTasksLoading(false);
+    }
+  };
+
+  const fetchCampaigns = async () => {
+    try {
+      const response = await axios.get('http://localhost:5000/api/campaigns/ngo', {
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      setCampaigns(response.data.campaigns);
+    } catch (error) {
+      console.error('Failed to load campaigns');
+    } finally {
+      setCampaignsLoading(false);
     }
   };
 
@@ -113,6 +140,24 @@ const NGODashboard = () => {
     }
   };
 
+  const handleCreateCampaign = async (e) => {
+    e.preventDefault();
+    setCreatingCampaign(true);
+    try {
+      await axios.post('http://localhost:5000/api/campaigns', campaignForm, {
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      toast.success('Campaign created successfully!');
+      setShowCreateCampaign(false);
+      setCampaignForm({ title: '', description: '', targetAmount: '', endDate: '' });
+      fetchCampaigns();
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to create campaign');
+    } finally {
+      setCreatingCampaign(false);
+    }
+  };
+
   const handleLogout = () => {
     logout();
     toast.success('Logged out successfully');
@@ -124,6 +169,11 @@ const NGODashboard = () => {
     if (status === 'Accepted') return 'bg-blue-100 text-blue-800 border-blue-300';
     if (status === 'Completed') return 'bg-green-100 text-green-800 border-green-300';
     return 'bg-gray-100 text-gray-800 border-gray-300';
+  };
+
+  const getProgressPercent = (collected, target) => {
+    const percent = (collected / target) * 100;
+    return Math.min(percent, 100).toFixed(0);
   };
 
   const pendingDonations = donations.filter(d => d.status === 'Pending');
@@ -169,7 +219,7 @@ const NGODashboard = () => {
         <div className="bg-gradient-to-r from-green-600 to-teal-600 rounded-2xl p-8 mb-8 text-white shadow-xl">
           <h2 className="text-3xl font-bold mb-2">Welcome, {user.organizationName}!</h2>
           <p className="text-white/90 text-lg">
-            Manage donations, schedule pickups, and assign volunteer tasks
+            Manage donations, schedule pickups, assign tasks and create fundraising campaigns
           </p>
         </div>
 
@@ -208,11 +258,11 @@ const NGODashboard = () => {
         </div>
 
         {/* Main Tabs */}
-        <div className="flex gap-2 mb-6 border-b border-gray-200">
+        <div className="flex gap-2 mb-6 border-b border-gray-200 overflow-x-auto">
           <button
             onClick={() => setActiveTab('donations')}
             className={
-              'px-6 py-3 font-semibold text-sm rounded-t-lg transition border-b-2 ' +
+              'px-6 py-3 font-semibold text-sm rounded-t-lg transition border-b-2 whitespace-nowrap ' +
               (activeTab === 'donations'
                 ? 'border-purple-600 text-purple-600 bg-purple-50'
                 : 'border-transparent text-gray-500 hover:text-gray-700')
@@ -223,7 +273,7 @@ const NGODashboard = () => {
           <button
             onClick={() => setActiveTab('tasks')}
             className={
-              'px-6 py-3 font-semibold text-sm rounded-t-lg transition border-b-2 flex items-center gap-2 ' +
+              'px-6 py-3 font-semibold text-sm rounded-t-lg transition border-b-2 flex items-center gap-2 whitespace-nowrap ' +
               (activeTab === 'tasks'
                 ? 'border-purple-600 text-purple-600 bg-purple-50'
                 : 'border-transparent text-gray-500 hover:text-gray-700')
@@ -231,6 +281,20 @@ const NGODashboard = () => {
           >
             <FaTasks />
             Volunteer Tasks ({tasks.length})
+          </button>
+
+          {/* ── NEW: Campaigns Tab ── */}
+          <button
+            onClick={() => setActiveTab('campaigns')}
+            className={
+              'px-6 py-3 font-semibold text-sm rounded-t-lg transition border-b-2 flex items-center gap-2 whitespace-nowrap ' +
+              (activeTab === 'campaigns'
+                ? 'border-pink-600 text-pink-600 bg-pink-50'
+                : 'border-transparent text-gray-500 hover:text-gray-700')
+            }
+          >
+            <FaBullhorn />
+            Campaigns ({campaigns.length})
           </button>
         </div>
 
@@ -410,8 +474,6 @@ const NGODashboard = () => {
         {/* TASKS TAB */}
         {activeTab === 'tasks' && (
           <div className="space-y-6">
-
-            {/* Create Task Button */}
             <div className="flex justify-between items-center">
               <h3 className="text-2xl font-bold text-gray-900">Volunteer Tasks</h3>
               <button
@@ -423,16 +485,12 @@ const NGODashboard = () => {
               </button>
             </div>
 
-            {/* Create Task Form */}
             {showCreateTask && (
               <div className="bg-white rounded-xl shadow-md p-6 border border-purple-200">
                 <h4 className="text-xl font-bold text-gray-900 mb-4">New Volunteer Task</h4>
                 <form onSubmit={handleCreateTask} className="space-y-4">
-
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1">
-                      Task Title *
-                    </label>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1">Task Title *</label>
                     <input
                       type="text"
                       value={taskForm.title}
@@ -442,11 +500,8 @@ const NGODashboard = () => {
                       className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
                     />
                   </div>
-
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1">
-                      Description *
-                    </label>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1">Description *</label>
                     <textarea
                       value={taskForm.description}
                       onChange={(e) => setTaskForm({ ...taskForm, description: e.target.value })}
@@ -456,12 +511,9 @@ const NGODashboard = () => {
                       className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"
                     />
                   </div>
-
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-1">
-                        Task Type *
-                      </label>
+                      <label className="block text-sm font-semibold text-gray-700 mb-1">Task Type *</label>
                       <select
                         value={taskForm.taskType}
                         onChange={(e) => setTaskForm({ ...taskForm, taskType: e.target.value })}
@@ -475,11 +527,8 @@ const NGODashboard = () => {
                         <option value="Other">Other</option>
                       </select>
                     </div>
-
                     <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-1">
-                        Task Date *
-                      </label>
+                      <label className="block text-sm font-semibold text-gray-700 mb-1">Task Date *</label>
                       <input
                         type="date"
                         value={taskForm.taskDate}
@@ -490,11 +539,8 @@ const NGODashboard = () => {
                       />
                     </div>
                   </div>
-
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1">
-                      Location *
-                    </label>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1">Location *</label>
                     <input
                       type="text"
                       value={taskForm.location}
@@ -504,7 +550,6 @@ const NGODashboard = () => {
                       className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
                     />
                   </div>
-
                   <div className="flex gap-3 pt-2">
                     <button
                       type="button"
@@ -529,7 +574,6 @@ const NGODashboard = () => {
               </div>
             )}
 
-            {/* Tasks List */}
             {tasksLoading ? (
               <div className="flex justify-center py-12">
                 <FaSpinner className="animate-spin text-purple-600 text-5xl" />
@@ -538,7 +582,7 @@ const NGODashboard = () => {
               <div className="bg-white rounded-xl shadow-md p-12 text-center border border-gray-200">
                 <FaTasks className="text-gray-400 text-6xl mx-auto mb-4" />
                 <h3 className="text-xl font-bold text-gray-700 mb-2">No Tasks Created Yet</h3>
-                <p className="text-gray-500">Create a task so volunteers can help you with collection and distribution.</p>
+                <p className="text-gray-500">Create a task so volunteers can help you.</p>
               </div>
             ) : (
               <div className="space-y-4">
@@ -579,22 +623,185 @@ const NGODashboard = () => {
                           )}
                         </div>
                       </div>
-
-                      {/* Delete button — only for Open tasks */}
                       {task.status === 'Open' && (
                         <button
                           onClick={() => handleDeleteTask(task._id)}
                           disabled={deletingTaskId === task._id}
                           className="ml-4 p-2.5 bg-red-100 text-red-600 hover:bg-red-200 rounded-lg transition disabled:opacity-50"
-                          title="Delete task"
                         >
-                          {deletingTaskId === task._id ? (
-                            <FaSpinner className="animate-spin" />
-                          ) : (
-                            <FaTrash />
-                          )}
+                          {deletingTaskId === task._id ? <FaSpinner className="animate-spin" /> : <FaTrash />}
                         </button>
                       )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── CAMPAIGNS TAB ── */}
+        {activeTab === 'campaigns' && (
+          <div className="space-y-6">
+
+            <div className="flex justify-between items-center">
+              <h3 className="text-2xl font-bold text-gray-900">Fundraising Campaigns</h3>
+              <button
+                onClick={() => setShowCreateCampaign(!showCreateCampaign)}
+                className="flex items-center gap-2 px-6 py-3 bg-pink-600 text-white font-bold rounded-lg hover:bg-pink-700 transition shadow-md"
+              >
+                <FaPlus />
+                {showCreateCampaign ? 'Cancel' : 'Create Campaign'}
+              </button>
+            </div>
+
+            {/* Create Campaign Form */}
+            {showCreateCampaign && (
+              <div className="bg-white rounded-xl shadow-md p-6 border border-pink-200">
+                <h4 className="text-xl font-bold text-gray-900 mb-4">New Fundraising Campaign</h4>
+                <form onSubmit={handleCreateCampaign} className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1">Campaign Title *</label>
+                    <input
+                      type="text"
+                      value={campaignForm.title}
+                      onChange={(e) => setCampaignForm({ ...campaignForm, title: e.target.value })}
+                      placeholder="e.g. Winter Clothes Drive for Humla"
+                      required
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1">Description *</label>
+                    <textarea
+                      value={campaignForm.description}
+                      onChange={(e) => setCampaignForm({ ...campaignForm, description: e.target.value })}
+                      placeholder="Describe the purpose of this campaign..."
+                      required
+                      rows={3}
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500 resize-none"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-1">Target Amount (NPR) *</label>
+                      <input
+                        type="number"
+                        value={campaignForm.targetAmount}
+                        onChange={(e) => setCampaignForm({ ...campaignForm, targetAmount: e.target.value })}
+                        placeholder="e.g. 50000"
+                        min="100"
+                        required
+                        className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-1">End Date *</label>
+                      <input
+                        type="date"
+                        value={campaignForm.endDate}
+                        onChange={(e) => setCampaignForm({ ...campaignForm, endDate: e.target.value })}
+                        min={new Date().toISOString().split('T')[0]}
+                        required
+                        className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowCreateCampaign(false)}
+                      className="flex-1 border border-gray-300 text-gray-700 font-semibold py-3 rounded-lg hover:bg-gray-50 transition"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={creatingCampaign}
+                      className="flex-1 bg-pink-600 hover:bg-pink-700 disabled:bg-pink-400 text-white font-semibold py-3 rounded-lg transition flex items-center justify-center gap-2"
+                    >
+                      {creatingCampaign ? (
+                        <><FaSpinner className="animate-spin" />Creating...</>
+                      ) : (
+                        <><FaPlus />Create Campaign</>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
+
+            {/* Campaigns List */}
+            {campaignsLoading ? (
+              <div className="flex justify-center py-12">
+                <FaSpinner className="animate-spin text-pink-600 text-5xl" />
+              </div>
+            ) : campaigns.length === 0 ? (
+              <div className="bg-white rounded-xl shadow-md p-12 text-center border border-gray-200">
+                <FaBullhorn className="text-gray-400 text-6xl mx-auto mb-4" />
+                <h3 className="text-xl font-bold text-gray-700 mb-2">No Campaigns Yet</h3>
+                <p className="text-gray-500">Create a fundraising campaign to collect monetary donations.</p>
+              </div>
+            ) : (
+              <div className="grid md:grid-cols-2 gap-6">
+                {campaigns.map((campaign) => (
+                  <div key={campaign._id} className="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden hover:shadow-lg transition">
+                    <div className="bg-gradient-to-r from-pink-500 to-purple-500 p-5">
+                      <h4 className="text-xl font-bold text-white mb-1">{campaign.title}</h4>
+                      <span className={'px-2 py-1 rounded-full text-xs font-bold ' +
+                        (campaign.status === 'Active' ? 'bg-green-400 text-white' :
+                        campaign.status === 'Fulfilled' ? 'bg-blue-400 text-white' :
+                        'bg-gray-400 text-white')
+                      }>
+                        {campaign.status}
+                      </span>
+                    </div>
+                    <div className="p-5">
+                      <p className="text-gray-600 text-sm mb-4">{campaign.description}</p>
+
+                      {/* Progress Bar */}
+                      <div className="mb-4">
+                        <div className="flex justify-between text-sm mb-1">
+                          <span className="font-semibold text-gray-900">
+                            Rs. {campaign.collectedAmount.toLocaleString()}
+                          </span>
+                          <span className="text-gray-500">
+                            of Rs. {campaign.targetAmount.toLocaleString()}
+                          </span>
+                        </div>
+                        <div className="w-full bg-gray-200 rounded-full h-3">
+                          <div
+                            className="bg-gradient-to-r from-pink-500 to-purple-500 h-3 rounded-full"
+                            style={{ width: getProgressPercent(campaign.collectedAmount, campaign.targetAmount) + '%' }}
+                          />
+                        </div>
+                        <p className="text-right text-xs text-gray-500 mt-1">
+                          {getProgressPercent(campaign.collectedAmount, campaign.targetAmount)}% funded
+                        </p>
+                      </div>
+
+                      {/* Stats */}
+                      <div className="grid grid-cols-3 gap-2 text-center text-sm">
+                        <div className="bg-gray-50 rounded-lg p-2">
+                          <FaUsers className="text-purple-500 mx-auto mb-1" />
+                          <p className="text-xs text-gray-500">Supporters</p>
+                          <p className="font-bold text-gray-900">{campaign.supporterCount}</p>
+                        </div>
+                        <div className="bg-gray-50 rounded-lg p-2">
+                          <FaCalendar className="text-blue-500 mx-auto mb-1" />
+                          <p className="text-xs text-gray-500">End Date</p>
+                          <p className="font-bold text-gray-900 text-xs">
+                            {new Date(campaign.endDate).toLocaleDateString()}
+                          </p>
+                        </div>
+                        <div className="bg-gray-50 rounded-lg p-2">
+                          <FaMoneyBillWave className="text-green-500 mx-auto mb-1" />
+                          <p className="text-xs text-gray-500">Collected</p>
+                          <p className="font-bold text-green-600">
+                            Rs. {campaign.collectedAmount.toLocaleString()}
+                          </p>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 ))}

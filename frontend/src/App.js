@@ -15,6 +15,10 @@ import AdminDashboard from './pages/Admin/AdminDashboard';
 import NGODashboard from './pages/NGO/NGODashboard';
 import DonationDetails from './pages/NGO/DonationDetails';
 import VolunteerDashboard from './pages/Volunteer/VolunteerDashboard';
+import CampaignsPage from './pages/Campaigns/CampaignsPage';
+import PaymentSuccess from './pages/Campaigns/PaymentSuccess';
+
+
 
 function App() {
   return (
@@ -32,6 +36,9 @@ function App() {
             <Route path="/ngo/dashboard" element={<NGODashboard />} />
             <Route path="/ngo/donation/:id" element={<DonationDetails />} />
             <Route path="/volunteer/dashboard" element={<VolunteerDashboard />} />
+            <Route path="/campaigns" element={<CampaignsPage />} />
+            <Route path="/campaigns/payment-success" element={<PaymentSuccess />} />
+
           </Routes>
           <ToastContainer
             position="top-right"

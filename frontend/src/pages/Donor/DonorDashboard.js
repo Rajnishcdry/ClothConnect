@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
-import { FaSignOutAlt, FaPlus, FaBox, FaClock, FaCheckCircle, FaSpinner, FaHandHoldingHeart, FaHistory } from 'react-icons/fa';
+import { FaSignOutAlt, FaPlus, FaBox, FaClock, FaCheckCircle, FaSpinner, FaHandHoldingHeart, FaHistory, FaBullhorn } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 
 const DonorDashboard = () => {
@@ -29,13 +29,11 @@ const DonorDashboard = () => {
       const response = await axios.get('http://localhost:5000/api/donations/my-donations', {
         headers: { Authorization: `Bearer ${token}` }
       });
-      
       const donations = response.data.donations;
       const pending = donations.filter(d => d.status === 'Pending').length;
       const scheduled = donations.filter(d => d.status === 'Scheduled').length;
       const collected = donations.filter(d => d.status === 'Collected').length;
       const delivered = donations.filter(d => d.status === 'Delivered').length;
-      
       setStats({
         totalDonations: donations.length,
         pending: pending + scheduled,
@@ -66,6 +64,7 @@ const DonorDashboard = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
+
       {/* Navbar */}
       <nav className="bg-white shadow-sm border-b sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -94,14 +93,13 @@ const DonorDashboard = () => {
         </div>
       </nav>
 
-      {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        
+
         {/* Welcome Section */}
         <div className="bg-gradient-to-r from-purple-600 to-blue-600 rounded-2xl p-8 mb-8 text-white shadow-xl">
           <h2 className="text-3xl font-bold mb-2">Welcome back, {user.name}! 👋</h2>
           <p className="text-white/90 text-lg">
-            Thank you for being part of ClothConnect. Your generosity is making a real difference in people's lives!
+            Thank you for being part of ClothConnect. Your generosity is making a real difference!
           </p>
         </div>
 
@@ -144,8 +142,10 @@ const DonorDashboard = () => {
         {/* Quick Actions */}
         <div className="mb-8">
           <h3 className="text-2xl font-bold text-gray-900 mb-4">Quick Actions</h3>
-          <div className="grid md:grid-cols-2 gap-6">
-            <Link 
+          <div className="grid md:grid-cols-3 gap-6">
+
+            {/* Post Donation */}
+            <Link
               to="/donor/post-donation"
               className="group bg-white rounded-xl shadow-md p-8 border-2 border-gray-200 hover:border-purple-500 hover:shadow-xl transition"
             >
@@ -158,12 +158,13 @@ const DonorDashboard = () => {
                     Post New Donation
                   </h4>
                   <p className="text-gray-600">
-                    Upload photos and details of clothes you want to donate. Help someone in need today!
+                    Upload photos and details of clothes you want to donate.
                   </p>
                 </div>
               </div>
             </Link>
 
+            {/* My Donations */}
             <Link
               to="/donor/my-donations"
               className="group bg-white rounded-xl shadow-md p-8 border-2 border-gray-200 hover:border-blue-500 hover:shadow-xl transition"
@@ -177,11 +178,32 @@ const DonorDashboard = () => {
                     My Donations
                   </h4>
                   <p className="text-gray-600">
-                    View and track all your donation history and their current status
+                    View and track all your donation history and status.
                   </p>
                 </div>
               </div>
             </Link>
+
+            {/* ── NEW: Campaigns ── */}
+            <Link
+              to="/campaigns"
+              className="group bg-white rounded-xl shadow-md p-8 border-2 border-gray-200 hover:border-pink-500 hover:shadow-xl transition"
+            >
+              <div className="flex items-start">
+                <div className="p-4 bg-pink-100 rounded-lg group-hover:bg-pink-600 transition">
+                  <FaBullhorn className="text-pink-600 group-hover:text-white text-3xl transition" />
+                </div>
+                <div className="ml-6">
+                  <h4 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-pink-600 transition">
+                    Fundraising Campaigns
+                  </h4>
+                  <p className="text-gray-600">
+                    Support NGO campaigns with monetary donations via Khalti.
+                  </p>
+                </div>
+              </div>
+            </Link>
+
           </div>
         </div>
 
@@ -204,7 +226,7 @@ const DonorDashboard = () => {
           </div>
           <div className="mt-6 p-4 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg border border-purple-200">
             <p className="text-center text-gray-700">
-              <strong className="text-purple-600">Thank you!</strong> Your donations have made a real difference in {stats.completed} families' lives. 
+              <strong className="text-purple-600">Thank you!</strong> Your donations have made a real difference in {stats.completed} families' lives.
               Keep spreading warmth and happiness! 💜
             </p>
           </div>

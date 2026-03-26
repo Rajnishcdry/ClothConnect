@@ -9,6 +9,8 @@ const authRoutes = require('./routes/authRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const donationRoutes = require('./routes/donationRoutes');
 const taskRoutes = require('./routes/taskRoutes');
+const campaignRoutes = require('./routes/campaignRoutes');
+
 
 // Connect to MongoDB
 connectDB();
@@ -24,6 +26,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/donations', donationRoutes);
 app.use('/api/tasks', taskRoutes);
+app.use('/api/campaigns', campaignRoutes);
 
 // Test route
 app.get('/', (req, res) => {
