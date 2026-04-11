@@ -23,8 +23,7 @@ const createDonation = async (req, res) => {
     console.log('Files:', req.files);
     console.log('User:', req.user?.id);
 
-    // ✅ THIS LINE WAS MISSING - extract fields from req.body
-    const { title, description, category, condition, quantity, pickupAddress, landmark, city } = req.body;
+   const { title, description, category, condition, quantity, pickupAddress, landmark, city, latitude, longitude } = req.body;
 
     // Validation - check all required fields
     if (!title || !description || !category || !condition || !quantity || !pickupAddress || !landmark || !city) {
@@ -47,17 +46,19 @@ const createDonation = async (req, res) => {
     }
 
     const donation = new Donation({
-      donor: req.user.id,
-      title,
-      description,
-      category,
-      condition,
-      quantity,
-      pickupAddress,
-      landmark,
-      city,
-      images,
-    });
+  donor: req.user.id,
+  title,
+  description,
+  category,
+  condition,
+  quantity,
+  pickupAddress,
+  landmark,
+  city,
+  latitude: latitude ? parseFloat(latitude) : null,   // ADD THIS
+  longitude: longitude ? parseFloat(longitude) : null, // ADD THIS
+  images,
+});
 
     await donation.save();
 
@@ -340,22 +341,29 @@ const updateDonationStatus = async (req, res) => {
       });
     }
 
-    const donation = await Donation.findById(req.params.id);
+    // ✅ FIX: populate assignedNGO so we always get the full object
+    const donation = await Donation.findById(req.params.id)
+      .populate('assignedNGO', '_id name');
 
     if (!donation) {
       return res.status(404).json({ message: 'Donation not found' });
     }
 
-    // Make sure only the assigned NGO can update status
-    if (donation.assignedNGO.toString() !== req.user.id) {
+    // ✅ DEBUG LOG - remove after confirming it works
+    console.log('=== STATUS UPDATE DEBUG ===');
+    console.log('donation.assignedNGO:', donation.assignedNGO);
+    console.log('req.user.id:', req.user.id);
+    console.log('assignedNGO._id.toString():', donation.assignedNGO?._id?.toString());
+    console.log('Match?', donation.assignedNGO?._id?.toString() === req.user.id);
+
+    // ✅ FIX: use _id because assignedNGO is now a populated object
+    if (!donation.assignedNGO || donation.assignedNGO._id.toString() !== req.user.id) {
       return res.status(403).json({ 
         message: 'Not authorized. Only the assigned NGO can update this status.' 
       });
     }
 
     // Enforce correct status flow
-    // Collected can only come after Scheduled
-    // Delivered can only come after Collected
     if (status === 'Collected' && donation.status !== 'Scheduled') {
       return res.status(400).json({ 
         message: 'Can only mark as Collected after Scheduled.' 
@@ -371,17 +379,17 @@ const updateDonationStatus = async (req, res) => {
     donation.status = status;
     await donation.save();
 
-// Send delivered email to donor when status becomes Delivered
-if (status === 'Delivered') {
-  const donor = await User.findById(donation.donor);
-  if (donor) {
-    sendDonationDeliveredEmail(
-      donor.email,
-      donor.name,
-      donation.title
-    ).catch(err => console.error('Donation delivered email failed:', err.message));
-  }
-}
+    // Send delivered email to donor when status becomes Delivered
+    if (status === 'Delivered') {
+      const donor = await User.findById(donation.donor);
+      if (donor) {
+        sendDonationDeliveredEmail(
+          donor.email,
+          donor.name,
+          donation.title
+        ).catch(err => console.error('Donation delivered email failed:', err.message));
+      }
+    }
 
     return res.status(200).json({
       message: `Donation marked as ${status} successfully`,

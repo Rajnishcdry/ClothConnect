@@ -7,7 +7,7 @@ import {
   FaSignOutAlt, FaBox, FaTruck, FaCheckCircle, FaSpinner,
   FaEye, FaHandHoldingHeart, FaMapMarkerAlt, FaTasks,
   FaPlus, FaTrash, FaCalendar, FaUser, FaBullhorn,
-  FaMoneyBillWave, FaUsers
+  FaMoneyBillWave, FaUsers, FaGift
 } from 'react-icons/fa';
 
 const NGODashboard = () => {
@@ -18,6 +18,7 @@ const NGODashboard = () => {
     availableDonations: 0,
     scheduled: 0,
     collected: 0,
+    delivered: 0,
   });
   const [donations, setDonations] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -48,8 +49,11 @@ const NGODashboard = () => {
   });
   const [creatingCampaign, setCreatingCampaign] = useState(false);
 
-  // Tab: 'donations' | 'tasks' | 'campaigns'
+  // Main tabs: 'donations' | 'tasks' | 'campaigns'
   const [activeTab, setActiveTab] = useState('donations');
+
+  // Donation sub-tabs: 'available' | 'scheduled' | 'collected' | 'delivered'
+  const [donationTab, setDonationTab] = useState('available');
 
   useEffect(() => {
     if (!user || user.role !== 'ngo') {
@@ -71,7 +75,8 @@ const NGODashboard = () => {
       setStats({
         availableDonations: allDonations.filter(d => d.status === 'Pending').length,
         scheduled: allDonations.filter(d => d.status === 'Scheduled').length,
-        collected: allDonations.filter(d => d.status === 'Collected' || d.status === 'Delivered').length,
+        collected: allDonations.filter(d => d.status === 'Collected').length,
+        delivered: allDonations.filter(d => d.status === 'Delivered').length,
       });
     } catch (error) {
       toast.error('Failed to load donations');
@@ -176,9 +181,18 @@ const NGODashboard = () => {
     return Math.min(percent, 100).toFixed(0);
   };
 
-  const pendingDonations = donations.filter(d => d.status === 'Pending');
+  // Split donations into 4 groups
+  const pendingDonations   = donations.filter(d => d.status === 'Pending');
   const scheduledDonations = donations.filter(d => d.status === 'Scheduled');
   const collectedDonations = donations.filter(d => d.status === 'Collected');
+  const deliveredDonations = donations.filter(d => d.status === 'Delivered');
+
+  // Donation sub-tab button style helper
+  const donationTabStyle = (name) =>
+    'px-5 py-2.5 font-semibold text-sm rounded-lg transition border-2 whitespace-nowrap ' +
+    (donationTab === name
+      ? 'bg-purple-600 text-white border-purple-600'
+      : 'bg-white text-gray-600 border-gray-200 hover:border-purple-400 hover:text-purple-600');
 
   if (!user) return null;
 
@@ -215,7 +229,7 @@ const NGODashboard = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-        {/* Welcome */}
+        {/* Welcome Banner */}
         <div className="bg-gradient-to-r from-green-600 to-teal-600 rounded-2xl p-8 mb-8 text-white shadow-xl">
           <h2 className="text-3xl font-bold mb-2">Welcome, {user.organizationName}!</h2>
           <p className="text-white/90 text-lg">
@@ -223,37 +237,62 @@ const NGODashboard = () => {
           </p>
         </div>
 
-        {/* Stats */}
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+        {/* Stats Cards - now shows 4 stats */}
+        <div className="grid md:grid-cols-4 gap-6 mb-8">
+          <div
+            onClick={() => { setActiveTab('donations'); setDonationTab('available'); }}
+            className="bg-white rounded-xl shadow-md p-6 border border-gray-200 cursor-pointer hover:border-purple-400 hover:shadow-lg transition"
+          >
             <div className="flex items-center justify-between mb-4">
               <div className="p-3 bg-purple-100 rounded-lg">
-                <FaBox className="text-purple-600 text-3xl" />
+                <FaBox className="text-purple-600 text-2xl" />
               </div>
               <span className="text-3xl font-bold text-gray-900">{stats.availableDonations}</span>
             </div>
-            <h3 className="text-gray-600 font-semibold">Available Donations</h3>
+            <h3 className="text-gray-600 font-semibold">Available</h3>
             <p className="text-sm text-gray-500 mt-1">Ready for pickup</p>
           </div>
-          <div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+
+          <div
+            onClick={() => { setActiveTab('donations'); setDonationTab('scheduled'); }}
+            className="bg-white rounded-xl shadow-md p-6 border border-gray-200 cursor-pointer hover:border-blue-400 hover:shadow-lg transition"
+          >
             <div className="flex items-center justify-between mb-4">
               <div className="p-3 bg-blue-100 rounded-lg">
-                <FaTruck className="text-blue-600 text-3xl" />
+                <FaTruck className="text-blue-600 text-2xl" />
               </div>
               <span className="text-3xl font-bold text-gray-900">{stats.scheduled}</span>
             </div>
             <h3 className="text-gray-600 font-semibold">Scheduled</h3>
             <p className="text-sm text-gray-500 mt-1">Pickup scheduled</p>
           </div>
-          <div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+
+          <div
+            onClick={() => { setActiveTab('donations'); setDonationTab('collected'); }}
+            className="bg-white rounded-xl shadow-md p-6 border border-gray-200 cursor-pointer hover:border-purple-400 hover:shadow-lg transition"
+          >
             <div className="flex items-center justify-between mb-4">
-              <div className="p-3 bg-green-100 rounded-lg">
-                <FaCheckCircle className="text-green-600 text-3xl" />
+              <div className="p-3 bg-purple-100 rounded-lg">
+                <FaCheckCircle className="text-purple-600 text-2xl" />
               </div>
               <span className="text-3xl font-bold text-gray-900">{stats.collected}</span>
             </div>
             <h3 className="text-gray-600 font-semibold">Collected</h3>
-            <p className="text-sm text-gray-500 mt-1">Successfully collected</p>
+            <p className="text-sm text-gray-500 mt-1">Awaiting delivery</p>
+          </div>
+
+          <div
+            onClick={() => { setActiveTab('donations'); setDonationTab('delivered'); }}
+            className="bg-white rounded-xl shadow-md p-6 border border-gray-200 cursor-pointer hover:border-green-400 hover:shadow-lg transition"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div className="p-3 bg-green-100 rounded-lg">
+                <FaGift className="text-green-600 text-2xl" />
+              </div>
+              <span className="text-3xl font-bold text-gray-900">{stats.delivered}</span>
+            </div>
+            <h3 className="text-gray-600 font-semibold">Delivered</h3>
+            <p className="text-sm text-gray-500 mt-1">Successfully delivered</p>
           </div>
         </div>
 
@@ -282,8 +321,6 @@ const NGODashboard = () => {
             <FaTasks />
             Volunteer Tasks ({tasks.length})
           </button>
-
-          {/* ── NEW: Campaigns Tab ── */}
           <button
             onClick={() => setActiveTab('campaigns')}
             className={
@@ -298,180 +335,285 @@ const NGODashboard = () => {
           </button>
         </div>
 
-        {/* DONATIONS TAB */}
+        {/* ── DONATIONS TAB ── */}
         {activeTab === 'donations' && (
-          <div className="space-y-6">
-
-            {/* Available Donations */}
-            <div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
-              <h3 className="text-2xl font-bold text-gray-900 mb-6">Available Donations</h3>
-              {loading ? (
-                <div className="flex justify-center py-12">
-                  <FaSpinner className="animate-spin text-purple-600 text-5xl" />
-                </div>
-              ) : pendingDonations.length === 0 ? (
-                <div className="text-center py-12">
-                  <FaBox className="text-gray-400 text-5xl mx-auto mb-4" />
-                  <p className="text-gray-600 text-lg">No available donations at the moment</p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {pendingDonations.map((donation) => (
-                    <div key={donation._id} className="border border-gray-200 rounded-xl p-6 hover:border-purple-500 hover:shadow-lg transition">
-                      <div className="flex justify-between items-start">
-                        <div className="flex-1">
-                          <h4 className="text-xl font-bold text-gray-900 mb-2">{donation.title}</h4>
-                          <p className="text-gray-600 mb-4">{donation.description}</p>
-                          <div className="grid md:grid-cols-4 gap-4 mb-4">
-                            <div>
-                              <span className="text-sm text-gray-500">Category</span>
-                              <p className="font-semibold text-gray-900">{donation.category}</p>
-                            </div>
-                            <div>
-                              <span className="text-sm text-gray-500">Condition</span>
-                              <p className="font-semibold text-gray-900">{donation.condition}</p>
-                            </div>
-                            <div>
-                              <span className="text-sm text-gray-500">Quantity</span>
-                              <p className="font-semibold text-gray-900">{donation.quantity} items</p>
-                            </div>
-                            <div>
-                              <span className="text-sm text-gray-500">City</span>
-                              <p className="font-semibold text-gray-900">{donation.city}</p>
-                            </div>
-                          </div>
-                          <div className="flex items-start text-gray-700 mb-2">
-                            <FaMapMarkerAlt className="mr-2 mt-1 text-purple-600" />
-                            <div>
-                              <p className="font-semibold">{donation.pickupAddress}</p>
-                              <p className="text-sm text-gray-600">Landmark: {donation.landmark}</p>
-                            </div>
-                          </div>
-                          <div className="text-gray-600 text-sm">
-                            <span className="font-semibold">Donor:</span> {donation.donor.name} ({donation.donor.phone})
-                          </div>
-                        </div>
-                        <Link
-                          to={'/ngo/donation/' + donation._id}
-                          className="ml-6 flex items-center px-6 py-3 bg-purple-600 text-white font-bold rounded-lg hover:bg-purple-700 transition shadow-md"
-                        >
-                          <FaEye className="mr-2" />
-                          View Details
-                        </Link>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+          <div>
+            {/* Donation Sub-Tab Buttons */}
+            <div className="flex flex-wrap gap-3 mb-6">
+              <button
+                onClick={() => setDonationTab('available')}
+                className={donationTabStyle('available')}
+              >
+                <FaBox className="inline mr-2" />
+                Available ({pendingDonations.length})
+              </button>
+              <button
+                onClick={() => setDonationTab('scheduled')}
+                className={donationTabStyle('scheduled')}
+              >
+                <FaTruck className="inline mr-2" />
+                Scheduled ({scheduledDonations.length})
+              </button>
+              <button
+                onClick={() => setDonationTab('collected')}
+                className={donationTabStyle('collected')}
+              >
+                <FaCheckCircle className="inline mr-2" />
+                Collected ({collectedDonations.length})
+              </button>
+              <button
+                onClick={() => setDonationTab('delivered')}
+                className={donationTabStyle('delivered')}
+              >
+                <FaGift className="inline mr-2" />
+                Delivered ({deliveredDonations.length})
+              </button>
             </div>
 
-            {/* Scheduled Pickups */}
-            {scheduledDonations.length > 0 && (
-              <div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
-                <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center">
-                  <FaTruck className="mr-3 text-blue-600" />
-                  Scheduled Pickups ({scheduledDonations.length})
-                </h3>
-                <div className="space-y-4">
-                  {scheduledDonations.map((donation) => (
-                    <div key={donation._id} className="border border-blue-200 bg-blue-50 rounded-xl p-6 hover:shadow-lg transition">
-                      <div className="flex justify-between items-start">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-3 mb-2">
-                            <h4 className="text-xl font-bold text-gray-900">{donation.title}</h4>
-                            <span className="px-3 py-1 bg-blue-100 text-blue-800 border border-blue-300 rounded-lg text-sm font-bold">Scheduled</span>
-                          </div>
-                          <div className="grid md:grid-cols-4 gap-4 mb-3">
-                            <div>
-                              <span className="text-sm text-gray-500">Category</span>
-                              <p className="font-semibold text-gray-900">{donation.category}</p>
-                            </div>
-                            <div>
-                              <span className="text-sm text-gray-500">Quantity</span>
-                              <p className="font-semibold text-gray-900">{donation.quantity} items</p>
-                            </div>
-                            <div>
-                              <span className="text-sm text-gray-500">City</span>
-                              <p className="font-semibold text-gray-900">{donation.city}</p>
-                            </div>
-                            <div>
-                              <span className="text-sm text-gray-500">Pickup Date</span>
-                              <p className="font-semibold text-blue-700">
-                                {donation.scheduledPickupDate ? new Date(donation.scheduledPickupDate).toLocaleDateString() : 'Not set'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex items-center text-gray-700">
-                            <FaMapMarkerAlt className="mr-2 text-purple-600" />
-                            <span>{donation.pickupAddress}, {donation.city}</span>
-                          </div>
-                        </div>
-                        <Link
-                          to={'/ngo/donation/' + donation._id}
-                          className="ml-6 flex items-center px-6 py-3 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition shadow-md"
-                        >
-                          <FaCheckCircle className="mr-2" />
-                          Mark Collected
-                        </Link>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+            {loading ? (
+              <div className="flex justify-center py-20">
+                <FaSpinner className="animate-spin text-purple-600 text-6xl" />
               </div>
-            )}
-
-            {/* Collected Donations */}
-            {collectedDonations.length > 0 && (
+            ) : (
               <div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
-                <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center">
-                  <FaCheckCircle className="mr-3 text-purple-600" />
-                  Collected - Awaiting Delivery ({collectedDonations.length})
-                </h3>
-                <div className="space-y-4">
-                  {collectedDonations.map((donation) => (
-                    <div key={donation._id} className="border border-purple-200 bg-purple-50 rounded-xl p-6 hover:shadow-lg transition">
-                      <div className="flex justify-between items-start">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-3 mb-2">
-                            <h4 className="text-xl font-bold text-gray-900">{donation.title}</h4>
-                            <span className="px-3 py-1 bg-purple-100 text-purple-800 border border-purple-300 rounded-lg text-sm font-bold">Collected</span>
-                          </div>
-                          <div className="grid md:grid-cols-3 gap-4 mb-3">
-                            <div>
-                              <span className="text-sm text-gray-500">Category</span>
-                              <p className="font-semibold text-gray-900">{donation.category}</p>
-                            </div>
-                            <div>
-                              <span className="text-sm text-gray-500">Quantity</span>
-                              <p className="font-semibold text-gray-900">{donation.quantity} items</p>
-                            </div>
-                            <div>
-                              <span className="text-sm text-gray-500">City</span>
-                              <p className="font-semibold text-gray-900">{donation.city}</p>
-                            </div>
-                          </div>
-                          <div className="flex items-center text-gray-700">
-                            <FaMapMarkerAlt className="mr-2 text-purple-600" />
-                            <span>{donation.pickupAddress}, {donation.city}</span>
-                          </div>
-                        </div>
-                        <Link
-                          to={'/ngo/donation/' + donation._id}
-                          className="ml-6 flex items-center px-6 py-3 bg-purple-600 text-white font-bold rounded-lg hover:bg-purple-700 transition shadow-md"
-                        >
-                          <FaCheckCircle className="mr-2" />
-                          Mark Delivered
-                        </Link>
+
+                {/* ── AVAILABLE tab ── */}
+                {donationTab === 'available' && (
+                  <>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-6">Available Donations</h3>
+                    {pendingDonations.length === 0 ? (
+                      <div className="text-center py-16">
+                        <FaBox className="text-gray-300 text-6xl mx-auto mb-4" />
+                        <p className="text-gray-500 text-lg">No available donations at the moment</p>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {pendingDonations.map((donation) => (
+                          <div key={donation._id} className="border border-gray-200 rounded-xl p-5 hover:border-purple-400 hover:shadow-md transition">
+                            <div className="flex justify-between items-start">
+                              <div className="flex-1">
+                                <h4 className="text-xl font-bold text-gray-900 mb-1">{donation.title}</h4>
+                                <p className="text-gray-500 text-sm mb-3">{donation.description}</p>
+                                <div className="grid grid-cols-4 gap-3 mb-3">
+                                  <div>
+                                    <p className="text-xs text-gray-400">Category</p>
+                                    <p className="font-semibold text-gray-800 text-sm">{donation.category}</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-xs text-gray-400">Condition</p>
+                                    <p className="font-semibold text-gray-800 text-sm">{donation.condition}</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-xs text-gray-400">Quantity</p>
+                                    <p className="font-semibold text-gray-800 text-sm">{donation.quantity} items</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-xs text-gray-400">City</p>
+                                    <p className="font-semibold text-gray-800 text-sm">{donation.city}</p>
+                                  </div>
+                                </div>
+                                <div className="flex items-center text-gray-600 text-sm mb-1">
+                                  <FaMapMarkerAlt className="mr-2 text-purple-500 flex-shrink-0" />
+                                  <span>{donation.pickupAddress}</span>
+                                </div>
+                                <p className="text-gray-500 text-sm ml-5">
+                                  Donor: {donation.donor?.name} ({donation.donor?.phone})
+                                </p>
+                              </div>
+                              <Link
+                                to={'/ngo/donation/' + donation._id}
+                                className="ml-4 flex items-center px-5 py-2.5 bg-purple-600 text-white font-bold rounded-lg hover:bg-purple-700 transition text-sm flex-shrink-0"
+                              >
+                                <FaEye className="mr-2" />
+                                View Details
+                              </Link>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {/* ── SCHEDULED tab ── */}
+                {donationTab === 'scheduled' && (
+                  <>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                      <FaTruck className="text-blue-600" />
+                      Scheduled Pickups
+                    </h3>
+                    {scheduledDonations.length === 0 ? (
+                      <div className="text-center py-16">
+                        <FaTruck className="text-gray-300 text-6xl mx-auto mb-4" />
+                        <p className="text-gray-500 text-lg">No scheduled pickups at the moment</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {scheduledDonations.map((donation) => (
+                          <div key={donation._id} className="border-2 border-blue-200 bg-blue-50 rounded-xl p-5 hover:shadow-md transition">
+                            <div className="flex justify-between items-start">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-3 mb-2">
+                                  <h4 className="text-xl font-bold text-gray-900">{donation.title}</h4>
+                                  <span className="px-3 py-1 bg-blue-100 text-blue-800 border border-blue-300 rounded-full text-xs font-bold">Scheduled</span>
+                                </div>
+                                <div className="grid grid-cols-4 gap-3 mb-3">
+                                  <div>
+                                    <p className="text-xs text-gray-400">Category</p>
+                                    <p className="font-semibold text-gray-800 text-sm">{donation.category}</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-xs text-gray-400">Quantity</p>
+                                    <p className="font-semibold text-gray-800 text-sm">{donation.quantity} items</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-xs text-gray-400">City</p>
+                                    <p className="font-semibold text-gray-800 text-sm">{donation.city}</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-xs text-gray-400">Pickup Date</p>
+                                    <p className="font-semibold text-blue-700 text-sm">
+                                      {donation.scheduledPickupDate
+                                        ? new Date(donation.scheduledPickupDate).toLocaleDateString()
+                                        : 'Not set'}
+                                    </p>
+                                  </div>
+                                </div>
+                                <div className="flex items-center text-gray-600 text-sm">
+                                  <FaMapMarkerAlt className="mr-2 text-blue-500 flex-shrink-0" />
+                                  <span>{donation.pickupAddress}</span>
+                                </div>
+                              </div>
+                              <Link
+                                to={'/ngo/donation/' + donation._id}
+                                className="ml-4 flex items-center px-5 py-2.5 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition text-sm flex-shrink-0"
+                              >
+                                <FaCheckCircle className="mr-2" />
+                                Mark Collected
+                              </Link>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {/* ── COLLECTED tab ── */}
+                {donationTab === 'collected' && (
+                  <>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                      <FaCheckCircle className="text-purple-600" />
+                      Collected — Awaiting Delivery
+                    </h3>
+                    {collectedDonations.length === 0 ? (
+                      <div className="text-center py-16">
+                        <FaCheckCircle className="text-gray-300 text-6xl mx-auto mb-4" />
+                        <p className="text-gray-500 text-lg">No collected donations awaiting delivery</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {collectedDonations.map((donation) => (
+                          <div key={donation._id} className="border-2 border-purple-200 bg-purple-50 rounded-xl p-5 hover:shadow-md transition">
+                            <div className="flex justify-between items-start">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-3 mb-2">
+                                  <h4 className="text-xl font-bold text-gray-900">{donation.title}</h4>
+                                  <span className="px-3 py-1 bg-purple-100 text-purple-800 border border-purple-300 rounded-full text-xs font-bold">Collected</span>
+                                </div>
+                                <div className="grid grid-cols-3 gap-3 mb-3">
+                                  <div>
+                                    <p className="text-xs text-gray-400">Category</p>
+                                    <p className="font-semibold text-gray-800 text-sm">{donation.category}</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-xs text-gray-400">Quantity</p>
+                                    <p className="font-semibold text-gray-800 text-sm">{donation.quantity} items</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-xs text-gray-400">City</p>
+                                    <p className="font-semibold text-gray-800 text-sm">{donation.city}</p>
+                                  </div>
+                                </div>
+                                <div className="flex items-center text-gray-600 text-sm">
+                                  <FaMapMarkerAlt className="mr-2 text-purple-500 flex-shrink-0" />
+                                  <span>{donation.pickupAddress}</span>
+                                </div>
+                              </div>
+                              <Link
+                                to={'/ngo/donation/' + donation._id}
+                                className="ml-4 flex items-center px-5 py-2.5 bg-purple-600 text-white font-bold rounded-lg hover:bg-purple-700 transition text-sm flex-shrink-0"
+                              >
+                                <FaGift className="mr-2" />
+                                Mark Delivered
+                              </Link>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {/* ── DELIVERED tab ── */}
+                {donationTab === 'delivered' && (
+                  <>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                      <FaGift className="text-green-600" />
+                      Delivered Donations
+                    </h3>
+                    {deliveredDonations.length === 0 ? (
+                      <div className="text-center py-16">
+                        <FaGift className="text-gray-300 text-6xl mx-auto mb-4" />
+                        <p className="text-gray-500 text-lg">No delivered donations yet</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {deliveredDonations.map((donation) => (
+                          <div key={donation._id} className="border-2 border-green-200 bg-green-50 rounded-xl p-5">
+                            <div className="flex justify-between items-start">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-3 mb-2">
+                                  <h4 className="text-xl font-bold text-gray-900">{donation.title}</h4>
+                                  <span className="px-3 py-1 bg-green-100 text-green-800 border border-green-300 rounded-full text-xs font-bold">Delivered</span>
+                                </div>
+                                <div className="grid grid-cols-3 gap-3 mb-3">
+                                  <div>
+                                    <p className="text-xs text-gray-400">Category</p>
+                                    <p className="font-semibold text-gray-800 text-sm">{donation.category}</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-xs text-gray-400">Quantity</p>
+                                    <p className="font-semibold text-gray-800 text-sm">{donation.quantity} items</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-xs text-gray-400">City</p>
+                                    <p className="font-semibold text-gray-800 text-sm">{donation.city}</p>
+                                  </div>
+                                </div>
+                                <div className="flex items-center text-gray-600 text-sm">
+                                  <FaMapMarkerAlt className="mr-2 text-green-500 flex-shrink-0" />
+                                  <span>{donation.pickupAddress}</span>
+                                </div>
+                              </div>
+                              <div className="ml-4 flex items-center gap-2 px-4 py-2 bg-green-100 text-green-700 rounded-lg text-sm font-bold flex-shrink-0">
+                                <FaCheckCircle />
+                                Completed
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+
               </div>
             )}
           </div>
         )}
 
-        {/* TASKS TAB */}
+        {/* ── TASKS TAB ── */}
         {activeTab === 'tasks' && (
           <div className="space-y-6">
             <div className="flex justify-between items-center">
@@ -643,7 +785,6 @@ const NGODashboard = () => {
         {/* ── CAMPAIGNS TAB ── */}
         {activeTab === 'campaigns' && (
           <div className="space-y-6">
-
             <div className="flex justify-between items-center">
               <h3 className="text-2xl font-bold text-gray-900">Fundraising Campaigns</h3>
               <button
@@ -655,7 +796,6 @@ const NGODashboard = () => {
               </button>
             </div>
 
-            {/* Create Campaign Form */}
             {showCreateCampaign && (
               <div className="bg-white rounded-xl shadow-md p-6 border border-pink-200">
                 <h4 className="text-xl font-bold text-gray-900 mb-4">New Fundraising Campaign</h4>
@@ -731,7 +871,6 @@ const NGODashboard = () => {
               </div>
             )}
 
-            {/* Campaigns List */}
             {campaignsLoading ? (
               <div className="flex justify-center py-12">
                 <FaSpinner className="animate-spin text-pink-600 text-5xl" />
@@ -758,16 +897,10 @@ const NGODashboard = () => {
                     </div>
                     <div className="p-5">
                       <p className="text-gray-600 text-sm mb-4">{campaign.description}</p>
-
-                      {/* Progress Bar */}
                       <div className="mb-4">
                         <div className="flex justify-between text-sm mb-1">
-                          <span className="font-semibold text-gray-900">
-                            Rs. {campaign.collectedAmount.toLocaleString()}
-                          </span>
-                          <span className="text-gray-500">
-                            of Rs. {campaign.targetAmount.toLocaleString()}
-                          </span>
+                          <span className="font-semibold text-gray-900">Rs. {campaign.collectedAmount.toLocaleString()}</span>
+                          <span className="text-gray-500">of Rs. {campaign.targetAmount.toLocaleString()}</span>
                         </div>
                         <div className="w-full bg-gray-200 rounded-full h-3">
                           <div
@@ -779,8 +912,6 @@ const NGODashboard = () => {
                           {getProgressPercent(campaign.collectedAmount, campaign.targetAmount)}% funded
                         </p>
                       </div>
-
-                      {/* Stats */}
                       <div className="grid grid-cols-3 gap-2 text-center text-sm">
                         <div className="bg-gray-50 rounded-lg p-2">
                           <FaUsers className="text-purple-500 mx-auto mb-1" />
@@ -790,16 +921,12 @@ const NGODashboard = () => {
                         <div className="bg-gray-50 rounded-lg p-2">
                           <FaCalendar className="text-blue-500 mx-auto mb-1" />
                           <p className="text-xs text-gray-500">End Date</p>
-                          <p className="font-bold text-gray-900 text-xs">
-                            {new Date(campaign.endDate).toLocaleDateString()}
-                          </p>
+                          <p className="font-bold text-gray-900 text-xs">{new Date(campaign.endDate).toLocaleDateString()}</p>
                         </div>
                         <div className="bg-gray-50 rounded-lg p-2">
                           <FaMoneyBillWave className="text-green-500 mx-auto mb-1" />
                           <p className="text-xs text-gray-500">Collected</p>
-                          <p className="font-bold text-green-600">
-                            Rs. {campaign.collectedAmount.toLocaleString()}
-                          </p>
+                          <p className="font-bold text-green-600">Rs. {campaign.collectedAmount.toLocaleString()}</p>
                         </div>
                       </div>
                     </div>

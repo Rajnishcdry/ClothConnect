@@ -1,21 +1,27 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
+import LocationPicker from '../../components/LocationPicker';
 
 const PostDonation = () => {
   const { user, token } = useContext(AuthContext);
   const navigate = useNavigate();
 
-  // Form fields match your existing Donation model exactly
   const [formData, setFormData] = useState({
     title: '',
     description: '',
     category: '',
     condition: '',
     quantity: '',
-    pickupAddress: '',
-    landmark: '',
     city: '',
+    landmark: '',
+  });
+
+  // Store map location data separately
+  const [locationData, setLocationData] = useState({
+    lat: null,
+    lng: null,
+    address: '',
   });
 
   const [selectedImages, setSelectedImages] = useState([]);
@@ -32,6 +38,11 @@ const PostDonation = () => {
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  // This is called by LocationPicker whenever donor picks a location
+  const handleLocationChange = (data) => {
+    setLocationData(data);
   };
 
   const handleImageChange = (e) => {
@@ -67,21 +78,33 @@ const PostDonation = () => {
     e.preventDefault();
     setError('');
     setSuccess('');
+
+    // Check that donor selected a location on the map
+    if (!locationData.lat || !locationData.lng) {
+      setError('Please select your pickup location on the map.');
+      return;
+    }
+
     setUploading(true);
 
     try {
-      // Use FormData because we are sending files + text together
       const data = new FormData();
       data.append('title', formData.title);
       data.append('description', formData.description);
       data.append('category', formData.category);
       data.append('condition', formData.condition);
       data.append('quantity', formData.quantity);
-      data.append('pickupAddress', formData.pickupAddress);
-      data.append('landmark', formData.landmark);
       data.append('city', formData.city);
+      data.append('landmark', formData.landmark);
 
-      // Append each image file — field name must match upload.array('images', 5)
+      // Send map address as pickupAddress
+      data.append('pickupAddress', locationData.address);
+
+      // Send coordinates to backend
+      data.append('latitude', locationData.lat);
+      data.append('longitude', locationData.lng);
+
+      // Append each image file
       selectedImages.forEach((file) => {
         data.append('images', file);
       });
@@ -89,7 +112,6 @@ const PostDonation = () => {
       const response = await fetch('http://localhost:5000/api/donations', {
         method: 'POST',
         headers: {
-          // DO NOT set Content-Type for FormData — browser sets it automatically
           Authorization: `Bearer ${token}`,
         },
         body: data,
@@ -98,7 +120,6 @@ const PostDonation = () => {
       const result = await response.json();
 
       if (!response.ok) {
-        // Show the exact error from backend so you can debug
         setError(result.message || 'Failed to post donation.');
         return;
       }
@@ -244,34 +265,26 @@ const PostDonation = () => {
             />
           </div>
 
-          {/* Pickup Address */}
+          {/* ── MAP LOCATION PICKER ── */}
+          {/* This replaces the old Pickup Address text input */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Pickup Address <span className="text-red-500">*</span>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Pickup Location <span className="text-red-500">*</span>
             </label>
-            <input
-              type="text"
-              name="pickupAddress"
-              value={formData.pickupAddress}
-              onChange={handleChange}
-              required
-              placeholder="e.g. Baneshwor, Kathmandu"
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
-            />
+            <LocationPicker onLocationChange={handleLocationChange} />
           </div>
 
-          {/* Landmark */}
+          {/* Landmark - kept as manual text input for extra detail */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Landmark <span className="text-red-500">*</span>
+              Landmark <span className="text-gray-400">(optional — extra detail)</span>
             </label>
             <input
               type="text"
               name="landmark"
               value={formData.landmark}
               onChange={handleChange}
-              required
-              placeholder="e.g. Near Baneshwor bus stop"
+              placeholder="e.g. Near Baneshwor bus stop, Blue gate house"
               className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
             />
           </div>
@@ -303,7 +316,6 @@ const PostDonation = () => {
               </label>
             )}
 
-            {/* Image Previews */}
             {previewImages.length > 0 && (
               <div className="mt-4 grid grid-cols-3 gap-3">
                 {previewImages.map((src, index) => (

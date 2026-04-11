@@ -54,11 +54,22 @@ const donationSchema = new mongoose.Schema(
     },
     landmark: {
       type: String,
-      required: true,
+      default: '',      // changed from required to optional
     },
     city: {
       type: String,
       required: true,
+    },
+
+    // ── MAP COORDINATES ──
+    // These are saved when donor picks location on the map
+    latitude: {
+      type: Number,
+      default: null,
+    },
+    longitude: {
+      type: Number,
+      default: null,
     },
 
     // Images — stores Cloudinary URL and publicId

@@ -344,7 +344,9 @@ const DonationDetails = () => {
             )}
 
             {/* Only assigned NGO sees the button */}
-            {donation.assignedNGO && user._id === donation.assignedNGO._id ? (
+            {donation.assignedNGO && 
+            (user.id === donation.assignedNGO._id || 
+             user._id === donation.assignedNGO._id) ? (
               <button
                 onClick={() => handleUpdateStatus('Collected')}
                 disabled={updatingStatus}
