@@ -12,47 +12,69 @@ const {
   updateDonationStatus, 
 } = require('../controllers/donationController');
 
-
 const { protect, authorizeRoles } = require('../middleware/authMiddleware');
 const { upload } = require('../config/cloudinary');
 
+// ── Custom multer error handler middleware ──
+// This catches any error thrown by multer/cloudinary upload
+const handleUploadError = (err, req, res, next) => {
+  if (err) {
+    console.error('Upload error caught:', err);
+    return res.status(400).json({ 
+      message: err.message || 'File upload failed. Please try again.' 
+    });
+  }
+  next();
+};
+
 // ── DONOR ROUTES ──
-// POST /api/donations — create new donation with optional images
 router.post(
   '/',
   protect,
   authorizeRoles('donor'),
-  upload.array('images', 5),
+  (req, res, next) => {
+    // Wrap upload in a function to catch multer errors properly
+    upload.array('images', 5)(req, res, (err) => {
+      if (err) {
+        console.error('Multer error:', err);
+        return res.status(400).json({ 
+          message: err.message || 'Image upload failed.' 
+        });
+      }
+      next();
+    });
+  },
   createDonation
 );
 
-// GET /api/donations/my-donations — get logged in donor's donations
 router.get('/my-donations', protect, authorizeRoles('donor'), getMyDonations);
 
-// PUT /api/donations/:id — update donation (Pending only)
 router.put(
   '/:id',
   protect,
   authorizeRoles('donor'),
-  upload.array('images', 5),
+  (req, res, next) => {
+    upload.array('images', 5)(req, res, (err) => {
+      if (err) {
+        console.error('Multer error:', err);
+        return res.status(400).json({ 
+          message: err.message || 'Image upload failed.' 
+        });
+      }
+      next();
+    });
+  },
   updateDonation
 );
 
-// DELETE /api/donations/:id — delete donation (Pending only)
 router.delete('/:id', protect, authorizeRoles('donor'), deleteDonation);
 
 // ── NGO ROUTES ──
-// GET /api/donations/available/all — get all available donations
 router.get('/available/all', protect, authorizeRoles('ngo'), getAvailableDonations);
-
-// PUT /api/donations/:id/schedule — schedule a pickup
 router.put('/:id/schedule', protect, authorizeRoles('ngo'), schedulePickup);
-
-// PUT /api/donations/:id/status — mark as Collected or Delivered
 router.put('/:id/status', protect, authorizeRoles('ngo'), updateDonationStatus);
 
 // ── SHARED ROUTES ──
-// GET /api/donations/:id — view single donation
 router.get('/:id', protect, getDonationById);
 
 module.exports = router;

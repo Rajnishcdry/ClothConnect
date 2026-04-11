@@ -24,11 +24,9 @@ const createDonation = async (req, res) => {
     console.log('User:', req.user?.id);
 
    const { title, description, category, condition, quantity, pickupAddress, landmark, city, latitude, longitude } = req.body;
-
-    // Validation - check all required fields
-    if (!title || !description || !category || !condition || !quantity || !pickupAddress || !landmark || !city) {
+if (!title || !description || !category || !condition || !quantity || !pickupAddress || !city) {
       return res.status(400).json({
-        message: 'Please provide all required fields including pickup address and landmark',
+        message: 'Please provide all required fields',
       });
     }
 
@@ -75,8 +73,10 @@ sendDonationPostedEmail(
     });
 
   } catch (error) {
-    console.error('Create Donation Error:', error.message);
-    return res.status(500).json({ message: 'Server error. Please try again.' });
+    console.error('Create Donation Error FULL:', error);
+    console.error('Create Donation Error MESSAGE:', error.message);
+    console.error('Create Donation Error STACK:', error.stack);
+    return res.status(500).json({ message: error.message || 'Server error. Please try again.' });
   }
 };
 

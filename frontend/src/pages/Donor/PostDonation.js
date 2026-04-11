@@ -48,19 +48,25 @@ const PostDonation = () => {
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
 
+    // Reset error first
+    setError('');
+
     if (selectedImages.length + files.length > 5) {
       setError('You can upload a maximum of 5 images.');
+      // Clear the file input so user can try again
+      e.target.value = '';
       return;
     }
 
     for (const file of files) {
       if (file.size > 5 * 1024 * 1024) {
         setError(`File "${file.name}" is too large. Maximum size is 5MB.`);
+        // Clear the file input so user can try again
+        e.target.value = '';
         return;
       }
     }
 
-    setError('');
     setSelectedImages((prev) => [...prev, ...files]);
     const newPreviews = files.map((file) => URL.createObjectURL(file));
     setPreviewImages((prev) => [...prev, ...newPreviews]);
