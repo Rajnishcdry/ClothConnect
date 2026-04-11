@@ -58,22 +58,29 @@ const HomePage = () => {
               Join Nepal's first digital platform connecting clothing donors with communities in need. 
               Together, we can reduce poverty and textile waste.
             </p>
-            <div className="flex flex-col sm:flex-row justify-center gap-4">
-              <Link
-                to="/register"
-                className="inline-flex items-center px-8 py-4 bg-white text-purple-600 font-bold text-lg rounded-lg hover:bg-gray-100 transition shadow-xl"
-              >
-                Donate Now
-                <FaArrowRight className="ml-2" />
-              </Link>
-              <Link
-                to="/login"
-                className="inline-flex items-center px-8 py-4 bg-purple-800 text-white font-bold text-lg rounded-lg hover:bg-purple-900 transition shadow-xl"
-              >
-                I'm an NGO
-                <FaArrowRight className="ml-2" />
-              </Link>
-            </div>
+            <div className="flex flex-col sm:flex-row justify-center gap-4 flex-wrap">
+  <Link
+    to="/register"
+    className="inline-flex items-center px-8 py-4 bg-white text-purple-600 font-bold text-lg rounded-lg hover:bg-gray-100 transition shadow-xl"
+  >
+    Donate Now
+    <FaArrowRight className="ml-2" />
+  </Link>
+  <Link
+    to="/login"
+    className="inline-flex items-center px-8 py-4 bg-purple-800 text-white font-bold text-lg rounded-lg hover:bg-purple-900 transition shadow-xl"
+  >
+    I'm an NGO
+    <FaArrowRight className="ml-2" />
+  </Link>
+  <Link
+    to="/register"
+    className="inline-flex items-center px-8 py-4 bg-green-500 text-white font-bold text-lg rounded-lg hover:bg-green-600 transition shadow-xl"
+  >
+    Become a Volunteer
+    <FaArrowRight className="ml-2" />
+  </Link>
+</div>
           </div>
         </div>
       </section>
@@ -170,6 +177,134 @@ const HomePage = () => {
         </div>
       </section>
 
+        {/* Who Can Join Section */}
+<section className="py-20 bg-gray-50">
+  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="text-center mb-16">
+      <h2 className="text-4xl font-bold text-gray-900 mb-4">Who Can Join ClothConnect?</h2>
+      <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+        Everyone has a role to play in making Nepal a better place
+      </p>
+    </div>
+
+    <div className="grid md:grid-cols-3 gap-8">
+
+      {/* Donor Card */}
+      <div className="bg-white rounded-2xl shadow-md hover:shadow-xl transition p-8 border-t-4 border-purple-600 text-center">
+        <div className="inline-flex items-center justify-center w-20 h-20 bg-purple-100 rounded-full mb-6">
+          <FaHeart className="text-purple-600 text-4xl" />
+        </div>
+        <h3 className="text-2xl font-bold text-gray-900 mb-3">Donor</h3>
+        <p className="text-gray-600 mb-6">
+          Have unused clothes? Post them on ClothConnect and let verified NGOs collect them 
+          from your doorstep. Track your donation and receive a digital certificate.
+        </p>
+        <ul className="text-left space-y-2 mb-8">
+          <li className="flex items-center text-gray-600 text-sm">
+            <FaCheckCircle className="text-purple-500 mr-2 flex-shrink-0" />
+            Post clothes with photos
+          </li>
+          <li className="flex items-center text-gray-600 text-sm">
+            <FaCheckCircle className="text-purple-500 mr-2 flex-shrink-0" />
+            Get doorstep pickup
+          </li>
+          <li className="flex items-center text-gray-600 text-sm">
+            <FaCheckCircle className="text-purple-500 mr-2 flex-shrink-0" />
+            Track donation status
+          </li>
+          <li className="flex items-center text-gray-600 text-sm">
+            <FaCheckCircle className="text-purple-500 mr-2 flex-shrink-0" />
+            Receive digital certificate
+          </li>
+        </ul>
+        <Link
+          to="/register"
+          className="inline-flex items-center px-6 py-3 bg-purple-600 text-white font-bold rounded-lg hover:bg-purple-700 transition w-full justify-center"
+        >
+          Register as Donor
+          <FaArrowRight className="ml-2" />
+        </Link>
+      </div>
+
+      {/* NGO Card */}
+      <div className="bg-white rounded-2xl shadow-md hover:shadow-xl transition p-8 border-t-4 border-blue-600 text-center">
+        <div className="inline-flex items-center justify-center w-20 h-20 bg-blue-100 rounded-full mb-6">
+          <FaTruck className="text-blue-600 text-4xl" />
+        </div>
+        <h3 className="text-2xl font-bold text-gray-900 mb-3">NGO / Organization</h3>
+        <p className="text-gray-600 mb-6">
+          Register your organization, get verified by admin, and start collecting donations 
+          from your area to distribute to communities in need.
+        </p>
+        <ul className="text-left space-y-2 mb-8">
+          <li className="flex items-center text-gray-600 text-sm">
+            <FaCheckCircle className="text-blue-500 mr-2 flex-shrink-0" />
+            View available donations
+          </li>
+          <li className="flex items-center text-gray-600 text-sm">
+            <FaCheckCircle className="text-blue-500 mr-2 flex-shrink-0" />
+            Schedule bulk pickups
+          </li>
+          <li className="flex items-center text-gray-600 text-sm">
+            <FaCheckCircle className="text-blue-500 mr-2 flex-shrink-0" />
+            Manage volunteers
+          </li>
+          <li className="flex items-center text-gray-600 text-sm">
+            <FaCheckCircle className="text-blue-500 mr-2 flex-shrink-0" />
+            Create fundraising campaigns
+          </li>
+        </ul>
+        <Link
+          to="/register"
+          className="inline-flex items-center px-6 py-3 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition w-full justify-center"
+        >
+          Register as NGO
+          <FaArrowRight className="ml-2" />
+        </Link>
+      </div>
+
+      {/* Volunteer Card */}
+      <div className="bg-white rounded-2xl shadow-md hover:shadow-xl transition p-8 border-t-4 border-green-600 text-center">
+        <div className="inline-flex items-center justify-center w-20 h-20 bg-green-100 rounded-full mb-6">
+          <FaUsers className="text-green-600 text-4xl" />
+        </div>
+        <h3 className="text-2xl font-bold text-gray-900 mb-3">Volunteer</h3>
+        <p className="text-gray-600 mb-6">
+          Want to help your community? Join as a volunteer to assist NGOs in collecting 
+          and distributing clothes. Track your hours and earn digital certificates.
+        </p>
+        <ul className="text-left space-y-2 mb-8">
+          <li className="flex items-center text-gray-600 text-sm">
+            <FaCheckCircle className="text-green-500 mr-2 flex-shrink-0" />
+            Join collection drives
+          </li>
+          <li className="flex items-center text-gray-600 text-sm">
+            <FaCheckCircle className="text-green-500 mr-2 flex-shrink-0" />
+            Help distribute clothes
+          </li>
+          <li className="flex items-center text-gray-600 text-sm">
+            <FaCheckCircle className="text-green-500 mr-2 flex-shrink-0" />
+            Track volunteer hours
+          </li>
+          <li className="flex items-center text-gray-600 text-sm">
+            <FaCheckCircle className="text-green-500 mr-2 flex-shrink-0" />
+            Earn digital certificate
+          </li>
+        </ul>
+        <Link
+          to="/register"
+          className="inline-flex items-center px-6 py-3 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 transition w-full justify-center"
+        >
+          Become a Volunteer
+          <FaArrowRight className="ml-2" />
+        </Link>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{/* Why Donate Through ClothConnect */}
       {/* Why Donate Through ClothConnect */}
       <section className="py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
