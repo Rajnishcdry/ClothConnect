@@ -372,28 +372,43 @@ const DonationDetails = () => {
         )}
 
         {/* ── COLLECTED: Mark as Delivered ── */}
-        {donation.status === 'Collected' && (
-          <div className="bg-purple-50 rounded-xl shadow-md p-6 border-2 border-purple-200 mb-6">
-            <h3 className="text-xl font-bold text-gray-900 mb-2 flex items-center gap-2">
-              <FaCheckCircle className="text-purple-600" />
-              Clothes Collected
-            </h3>
-            <p className="text-gray-600 mb-4">
-              The clothes have been collected. Once delivered to the needy families, mark as Delivered.
-            </p>
-            <button
-              onClick={() => handleUpdateStatus('Delivered')}
-              disabled={updatingStatus}
-              className="w-full bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white font-bold py-3 rounded-lg transition shadow-md flex items-center justify-center gap-2"
-            >
-              {updatingStatus ? (
-                <><FaSpinner className="animate-spin" />Updating...</>
-              ) : (
-                <><FaGift />Mark as Delivered</>
-              )}
-            </button>
-          </div>
+{donation.status === 'Collected' && (
+  <div className="bg-purple-50 rounded-xl shadow-md p-6 border-2 border-purple-200 mb-6">
+    <h3 className="text-xl font-bold text-gray-900 mb-2 flex items-center gap-2">
+      <FaCheckCircle className="text-purple-600" />
+      Clothes Collected
+    </h3>
+    <p className="text-gray-600 mb-4">
+      The clothes have been collected. Once delivered to the needy families, mark as Delivered.
+    </p>
+
+    {/* Only assigned NGO sees the button */}
+    {donation.assignedNGO &&
+    (user.id === donation.assignedNGO._id ||
+     user._id === donation.assignedNGO._id) ? (
+      <button
+        onClick={() => handleUpdateStatus('Delivered')}
+        disabled={updatingStatus}
+        className="w-full bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white font-bold py-3 rounded-lg transition shadow-md flex items-center justify-center gap-2"
+      >
+        {updatingStatus ? (
+          <><FaSpinner className="animate-spin" />Updating...</>
+        ) : (
+          <><FaGift />Mark as Delivered</>
         )}
+      </button>
+    ) : (
+      <div className="bg-red-50 border-2 border-red-200 rounded-lg p-4 text-center">
+        <p className="text-red-700 font-semibold text-lg">
+          This donation is assigned to another NGO
+        </p>
+        <p className="text-gray-500 text-sm mt-1">
+          Only the assigned NGO can update this donation status
+        </p>
+      </div>
+    )}
+  </div>
+)}
 
         {/* ── DELIVERED: Final state ── */}
         {donation.status === 'Delivered' && (

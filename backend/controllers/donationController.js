@@ -341,7 +341,7 @@ const updateDonationStatus = async (req, res) => {
       });
     }
 
-    // ✅ FIX: populate assignedNGO so we always get the full object
+    // Populate assignedNGO so we always get the full object
     const donation = await Donation.findById(req.params.id)
       .populate('assignedNGO', '_id name');
 
@@ -349,21 +349,29 @@ const updateDonationStatus = async (req, res) => {
       return res.status(404).json({ message: 'Donation not found' });
     }
 
-    // ✅ DEBUG LOG - remove after confirming it works
-    console.log('=== STATUS UPDATE DEBUG ===');
-    console.log('donation.assignedNGO:', donation.assignedNGO);
-    console.log('req.user.id:', req.user.id);
-    console.log('assignedNGO._id.toString():', donation.assignedNGO?._id?.toString());
-    console.log('Match?', donation.assignedNGO?._id?.toString() === req.user.id);
-
-    // ✅ FIX: use _id because assignedNGO is now a populated object
+    // ── FIX 1: Only assigned NGO can update status ──
     if (!donation.assignedNGO || donation.assignedNGO._id.toString() !== req.user.id) {
       return res.status(403).json({ 
         message: 'Not authorized. Only the assigned NGO can update this status.' 
       });
     }
 
-    // Enforce correct status flow
+    // ── FIX 2: Cannot mark Collected before scheduled pickup date ──
+    if (status === 'Collected' && donation.scheduledPickupDate) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const pickupDate = new Date(donation.scheduledPickupDate);
+      pickupDate.setHours(0, 0, 0, 0);
+
+      if (today < pickupDate) {
+        return res.status(400).json({ 
+          message: `Cannot mark as Collected before the scheduled pickup date: ${pickupDate.toLocaleDateString('en-GB')}` 
+        });
+      }
+    }
+
+    // ── FIX 3: Enforce correct status flow ──
     if (status === 'Collected' && donation.status !== 'Scheduled') {
       return res.status(400).json({ 
         message: 'Can only mark as Collected after Scheduled.' 
