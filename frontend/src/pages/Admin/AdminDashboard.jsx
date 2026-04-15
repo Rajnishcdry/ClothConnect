@@ -6,7 +6,8 @@ import { toast } from 'react-toastify';
 import { 
   FaSignOutAlt, FaUsers, FaHandHoldingHeart, FaUserFriends, 
   FaCheckCircle, FaTimesCircle, FaSpinner, FaClock, FaShieldAlt,
-  FaBuilding, FaPhone, FaEnvelope, FaMapMarkerAlt
+  FaBuilding, FaPhone, FaEnvelope, FaMapMarkerAlt, FaBox,
+  FaTruck, FaGift, FaChartBar
 } from 'react-icons/fa';
 
 const AdminDashboard = () => {
@@ -16,6 +17,8 @@ const AdminDashboard = () => {
   const [stats, setStats] = useState({
     totalDonors: 0, totalNGOs: 0, totalVolunteers: 0,
     pendingNGOs: 0, pendingVolunteers: 0, totalUsers: 0,
+    totalDonations: 0, pendingDonations: 0, scheduledDonations: 0,
+    collectedDonations: 0, deliveredDonations: 0,
   });
 
   const [pendingNGOs, setPendingNGOs] = useState([]);
@@ -23,7 +26,7 @@ const AdminDashboard = () => {
   const [allUsers, setAllUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(null);
-  const [activeTab, setActiveTab] = useState('approvals');
+  const [activeTab, setActiveTab] = useState('analytics');
 
   useEffect(() => {
     if (!user || user.role !== 'admin') {
@@ -90,22 +93,14 @@ const AdminDashboard = () => {
       return React.createElement('p', { className: 'text-xs text-gray-400 italic mt-2' }, 'No documents uploaded');
     }
     return React.createElement(
-      'div',
-      { className: 'mt-3 pt-3 border-t border-gray-100' },
+      'div', { className: 'mt-3 pt-3 border-t border-gray-100' },
       React.createElement('p', { className: 'text-sm font-semibold text-gray-700 mb-2' }, 'Documents (' + documents.length + ')'),
-      React.createElement(
-        'div',
-        { className: 'flex gap-2 flex-wrap' },
+      React.createElement('div', { className: 'flex gap-2 flex-wrap' },
         documents.map((doc, index) =>
-          React.createElement(
-            'a',
-            {
-              key: index,
-              href: doc.url,
-              target: '_blank',
-              rel: 'noopener noreferrer',
-              className: 'flex items-center gap-2 px-3 py-2 bg-blue-50 border border-blue-200 rounded-lg text-blue-700 hover:bg-blue-100 transition text-sm',
-            },
+          React.createElement('a', {
+            key: index, href: doc.url, target: '_blank', rel: 'noopener noreferrer',
+            className: 'flex items-center gap-2 px-3 py-2 bg-blue-50 border border-blue-200 rounded-lg text-blue-700 hover:bg-blue-100 transition text-sm',
+          },
             React.createElement('span', null, doc.name || 'Document ' + (index + 1)),
             React.createElement('span', { className: 'text-xs text-blue-400' }, 'View')
           )
@@ -117,6 +112,13 @@ const AdminDashboard = () => {
   const donors = allUsers.filter(u => u.role === 'donor');
   const ngos = allUsers.filter(u => u.role === 'ngo');
   const volunteers = allUsers.filter(u => u.role === 'volunteer');
+
+  const getRoleBadge = (role) => {
+    if (role === 'donor') return 'bg-purple-100 text-purple-700';
+    if (role === 'ngo') return 'bg-blue-100 text-blue-700';
+    if (role === 'volunteer') return 'bg-green-100 text-green-700';
+    return 'bg-gray-100 text-gray-700';
+  };
 
   if (!user) return null;
 
@@ -131,6 +133,7 @@ const AdminDashboard = () => {
   return (
     <div className="min-h-screen bg-gray-50">
 
+      {/* Navbar */}
       <nav className="bg-white shadow-sm border-b sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
@@ -150,8 +153,7 @@ const AdminDashboard = () => {
                 onClick={handleLogout}
                 className="flex items-center px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition font-semibold"
               >
-                <FaSignOutAlt className="mr-2" />
-                Logout
+                <FaSignOutAlt className="mr-2" />Logout
               </button>
             </div>
           </div>
@@ -160,50 +162,55 @@ const AdminDashboard = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
+        {/* Welcome Banner */}
         <div className="bg-gradient-to-r from-red-600 to-pink-600 rounded-2xl p-8 mb-8 text-white shadow-xl">
           <h2 className="text-3xl font-bold mb-2">Admin Control Panel</h2>
-          <p className="text-white/90 text-lg">Manage users, verify documents, approve registrations</p>
+          <p className="text-white/90 text-lg">Manage users, verify documents, approve registrations and monitor platform analytics</p>
         </div>
 
+        {/* Stats Cards */}
         <div className="grid md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
-          <div className="bg-white rounded-xl shadow-md p-6 border-2 border-gray-200">
-            <FaUsers className="text-gray-600 text-3xl mb-2" />
-            <p className="text-sm text-gray-600">Total Users</p>
+          <div className="bg-white rounded-xl shadow-md p-5 border-2 border-gray-200">
+            <FaUsers className="text-gray-600 text-2xl mb-2" />
+            <p className="text-xs text-gray-500">Total Users</p>
             <p className="text-3xl font-bold text-gray-900">{stats.totalUsers}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-md p-6 border-2 border-gray-200">
-            <FaHandHoldingHeart className="text-blue-600 text-3xl mb-2" />
-            <p className="text-sm text-gray-600">Donors</p>
+          <div className="bg-white rounded-xl shadow-md p-5 border-2 border-gray-200">
+            <FaHandHoldingHeart className="text-purple-600 text-2xl mb-2" />
+            <p className="text-xs text-gray-500">Donors</p>
             <p className="text-3xl font-bold text-gray-900">{stats.totalDonors}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-md p-6 border-2 border-gray-200">
-            <FaBuilding className="text-green-600 text-3xl mb-2" />
-            <p className="text-sm text-gray-600">NGOs</p>
+          <div className="bg-white rounded-xl shadow-md p-5 border-2 border-gray-200">
+            <FaBuilding className="text-blue-600 text-2xl mb-2" />
+            <p className="text-xs text-gray-500">NGOs</p>
             <p className="text-3xl font-bold text-gray-900">{stats.totalNGOs}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-md p-6 border-2 border-gray-200">
-            <FaUserFriends className="text-purple-600 text-3xl mb-2" />
-            <p className="text-sm text-gray-600">Volunteers</p>
+          <div className="bg-white rounded-xl shadow-md p-5 border-2 border-gray-200">
+            <FaUserFriends className="text-green-600 text-2xl mb-2" />
+            <p className="text-xs text-gray-500">Volunteers</p>
             <p className="text-3xl font-bold text-gray-900">{stats.totalVolunteers}</p>
           </div>
-          <div className="bg-yellow-50 rounded-xl shadow-md p-6 border-2 border-yellow-300">
-            <FaClock className="text-yellow-600 text-3xl mb-2" />
-            <p className="text-sm text-gray-600">Pending NGOs</p>
+          <div className="bg-yellow-50 rounded-xl shadow-md p-5 border-2 border-yellow-300">
+            <FaClock className="text-yellow-600 text-2xl mb-2" />
+            <p className="text-xs text-gray-500">Pending NGOs</p>
             <p className="text-3xl font-bold text-yellow-700">{stats.pendingNGOs}</p>
           </div>
-          <div className="bg-orange-50 rounded-xl shadow-md p-6 border-2 border-orange-300">
-            <FaClock className="text-orange-600 text-3xl mb-2" />
-            <p className="text-sm text-gray-600">Pending Volunteers</p>
+          <div className="bg-orange-50 rounded-xl shadow-md p-5 border-2 border-orange-300">
+            <FaClock className="text-orange-600 text-2xl mb-2" />
+            <p className="text-xs text-gray-500">Pending Volunteers</p>
             <p className="text-3xl font-bold text-orange-700">{stats.pendingVolunteers}</p>
           </div>
         </div>
 
+        {/* Tabs */}
         <div className="flex gap-2 mb-6 border-b border-gray-200 overflow-x-auto">
           {[
-            { key: 'approvals', label: 'Pending Approvals (' + (pendingNGOs.length + pendingVolunteers.length) + ')' },
-            { key: 'donors', label: 'All Donors (' + donors.length + ')' },
-            { key: 'ngos', label: 'All NGOs (' + ngos.length + ')' },
-            { key: 'volunteers', label: 'All Volunteers (' + volunteers.length + ')' },
+            { key: 'analytics', label: 'Analytics', icon: '📊' },
+            { key: 'approvals', label: 'Pending Approvals (' + (pendingNGOs.length + pendingVolunteers.length) + ')', icon: '⏳' },
+            { key: 'all-users', label: 'All Users (' + allUsers.length + ')', icon: '👥' },
+            { key: 'donors', label: 'Donors (' + donors.length + ')', icon: '💜' },
+            { key: 'ngos', label: 'NGOs (' + ngos.length + ')', icon: '🏢' },
+            { key: 'volunteers', label: 'Volunteers (' + volunteers.length + ')', icon: '🤝' },
           ].map((tab) => (
             <button
               key={tab.key}
@@ -211,15 +218,100 @@ const AdminDashboard = () => {
               className={
                 'px-5 py-3 font-semibold text-sm rounded-t-lg transition border-b-2 whitespace-nowrap ' +
                 (activeTab === tab.key
-                  ? 'border-purple-600 text-purple-600 bg-purple-50'
+                  ? 'border-red-600 text-red-600 bg-red-50'
                   : 'border-transparent text-gray-500 hover:text-gray-700')
               }
             >
-              {tab.label}
+              {tab.icon} {tab.label}
             </button>
           ))}
         </div>
 
+        {/* ── ANALYTICS TAB ── */}
+        {activeTab === 'analytics' && (
+          <div className="space-y-6">
+            <div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+              <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                <FaChartBar className="text-red-600" />
+                Platform Analytics
+              </h3>
+
+              {/* Donation Stats */}
+              <h4 className="text-lg font-bold text-gray-700 mb-4">Donation Statistics</h4>
+              <div className="grid md:grid-cols-5 gap-4 mb-8">
+                <div className="bg-gray-50 rounded-xl p-5 text-center border border-gray-200">
+                  <FaBox className="text-gray-600 text-3xl mx-auto mb-2" />
+                  <p className="text-3xl font-bold text-gray-900">{stats.totalDonations}</p>
+                  <p className="text-sm text-gray-500 mt-1">Total Donations</p>
+                </div>
+                <div className="bg-yellow-50 rounded-xl p-5 text-center border border-yellow-200">
+                  <FaClock className="text-yellow-600 text-3xl mx-auto mb-2" />
+                  <p className="text-3xl font-bold text-yellow-700">{stats.pendingDonations}</p>
+                  <p className="text-sm text-gray-500 mt-1">Pending</p>
+                </div>
+                <div className="bg-blue-50 rounded-xl p-5 text-center border border-blue-200">
+                  <FaTruck className="text-blue-600 text-3xl mx-auto mb-2" />
+                  <p className="text-3xl font-bold text-blue-700">{stats.scheduledDonations}</p>
+                  <p className="text-sm text-gray-500 mt-1">Scheduled</p>
+                </div>
+                <div className="bg-purple-50 rounded-xl p-5 text-center border border-purple-200">
+                  <FaCheckCircle className="text-purple-600 text-3xl mx-auto mb-2" />
+                  <p className="text-3xl font-bold text-purple-700">{stats.collectedDonations}</p>
+                  <p className="text-sm text-gray-500 mt-1">Collected</p>
+                </div>
+                <div className="bg-green-50 rounded-xl p-5 text-center border border-green-200">
+                  <FaGift className="text-green-600 text-3xl mx-auto mb-2" />
+                  <p className="text-3xl font-bold text-green-700">{stats.deliveredDonations}</p>
+                  <p className="text-sm text-gray-500 mt-1">Delivered</p>
+                </div>
+              </div>
+
+              {/* Donation Progress Bar */}
+              <h4 className="text-lg font-bold text-gray-700 mb-3">Donation Flow Progress</h4>
+              <div className="space-y-3">
+                {[
+                  { label: 'Pending', value: stats.pendingDonations, total: stats.totalDonations, color: 'bg-yellow-400' },
+                  { label: 'Scheduled', value: stats.scheduledDonations, total: stats.totalDonations, color: 'bg-blue-500' },
+                  { label: 'Collected', value: stats.collectedDonations, total: stats.totalDonations, color: 'bg-purple-500' },
+                  { label: 'Delivered', value: stats.deliveredDonations, total: stats.totalDonations, color: 'bg-green-500' },
+                ].map((item) => (
+                  <div key={item.label} className="flex items-center gap-4">
+                    <span className="text-sm font-semibold text-gray-600 w-24">{item.label}</span>
+                    <div className="flex-1 bg-gray-200 rounded-full h-4">
+                      <div
+                        className={item.color + ' h-4 rounded-full transition-all'}
+                        style={{ width: item.total > 0 ? (item.value / item.total * 100) + '%' : '0%' }}
+                      />
+                    </div>
+                    <span className="text-sm font-bold text-gray-700 w-8">{item.value}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* User Stats */}
+              <h4 className="text-lg font-bold text-gray-700 mt-8 mb-4">User Statistics</h4>
+              <div className="grid md:grid-cols-3 gap-4">
+                <div className="bg-purple-50 rounded-xl p-5 text-center border border-purple-200">
+                  <FaHandHoldingHeart className="text-purple-600 text-3xl mx-auto mb-2" />
+                  <p className="text-3xl font-bold text-purple-700">{stats.totalDonors}</p>
+                  <p className="text-sm text-gray-500 mt-1">Total Donors</p>
+                </div>
+                <div className="bg-blue-50 rounded-xl p-5 text-center border border-blue-200">
+                  <FaBuilding className="text-blue-600 text-3xl mx-auto mb-2" />
+                  <p className="text-3xl font-bold text-blue-700">{stats.totalNGOs}</p>
+                  <p className="text-sm text-gray-500 mt-1">Approved NGOs</p>
+                </div>
+                <div className="bg-green-50 rounded-xl p-5 text-center border border-green-200">
+                  <FaUserFriends className="text-green-600 text-3xl mx-auto mb-2" />
+                  <p className="text-3xl font-bold text-green-700">{stats.totalVolunteers}</p>
+                  <p className="text-sm text-gray-500 mt-1">Approved Volunteers</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── APPROVALS TAB ── */}
         {activeTab === 'approvals' && (
           <div className="space-y-6">
             <div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
@@ -246,18 +338,12 @@ const AdminDashboard = () => {
                           {renderDocs(ngo.documents)}
                         </div>
                         <div className="flex flex-col gap-3 ml-6">
-                          <button
-                            onClick={() => handleApprove(ngo._id)}
-                            disabled={actionLoading === ngo._id}
-                            className="flex items-center justify-center gap-1 px-5 py-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition disabled:opacity-50 font-semibold text-sm"
-                          >
+                          <button onClick={() => handleApprove(ngo._id)} disabled={actionLoading === ngo._id}
+                            className="flex items-center justify-center gap-1 px-5 py-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition disabled:opacity-50 font-semibold text-sm">
                             {actionLoading === ngo._id ? <FaSpinner className="animate-spin" /> : <><FaCheckCircle />Approve</>}
                           </button>
-                          <button
-                            onClick={() => handleReject(ngo._id)}
-                            disabled={actionLoading === ngo._id}
-                            className="flex items-center justify-center gap-1 px-5 py-2.5 bg-red-500 text-white rounded-lg hover:bg-red-600 transition disabled:opacity-50 font-semibold text-sm"
-                          >
+                          <button onClick={() => handleReject(ngo._id)} disabled={actionLoading === ngo._id}
+                            className="flex items-center justify-center gap-1 px-5 py-2.5 bg-red-500 text-white rounded-lg hover:bg-red-600 transition disabled:opacity-50 font-semibold text-sm">
                             {actionLoading === ngo._id ? <FaSpinner className="animate-spin" /> : <><FaTimesCircle />Reject</>}
                           </button>
                         </div>
@@ -286,24 +372,17 @@ const AdminDashboard = () => {
                             <p className="flex items-center gap-2"><FaEnvelope className="text-gray-400" />{vol.email}</p>
                             <p className="flex items-center gap-2"><FaPhone className="text-gray-400" />{vol.phone || 'N/A'}</p>
                             <p className="flex items-center gap-2"><FaMapMarkerAlt className="text-gray-400" />{vol.address || 'N/A'}</p>
-                            <p className="flex items-center gap-2"><FaUserFriends className="text-gray-400" />Skills: {vol.skills || 'Not specified'}</p>
                           </div>
                           <p className="text-gray-400 text-xs mt-2">Registered: {new Date(vol.createdAt).toLocaleDateString()}</p>
                           {renderDocs(vol.documents)}
                         </div>
                         <div className="flex flex-col gap-3 ml-6">
-                          <button
-                            onClick={() => handleApprove(vol._id)}
-                            disabled={actionLoading === vol._id}
-                            className="flex items-center justify-center gap-1 px-5 py-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition disabled:opacity-50 font-semibold text-sm"
-                          >
+                          <button onClick={() => handleApprove(vol._id)} disabled={actionLoading === vol._id}
+                            className="flex items-center justify-center gap-1 px-5 py-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition disabled:opacity-50 font-semibold text-sm">
                             {actionLoading === vol._id ? <FaSpinner className="animate-spin" /> : <><FaCheckCircle />Approve</>}
                           </button>
-                          <button
-                            onClick={() => handleReject(vol._id)}
-                            disabled={actionLoading === vol._id}
-                            className="flex items-center justify-center gap-1 px-5 py-2.5 bg-red-500 text-white rounded-lg hover:bg-red-600 transition disabled:opacity-50 font-semibold text-sm"
-                          >
+                          <button onClick={() => handleReject(vol._id)} disabled={actionLoading === vol._id}
+                            className="flex items-center justify-center gap-1 px-5 py-2.5 bg-red-500 text-white rounded-lg hover:bg-red-600 transition disabled:opacity-50 font-semibold text-sm">
                             {actionLoading === vol._id ? <FaSpinner className="animate-spin" /> : <><FaTimesCircle />Reject</>}
                           </button>
                         </div>
@@ -316,6 +395,53 @@ const AdminDashboard = () => {
           </div>
         )}
 
+        {/* ── ALL USERS TAB ── */}
+        {activeTab === 'all-users' && (
+          <div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+            <h3 className="text-2xl font-bold text-gray-900 mb-6">All Registered Users</h3>
+            {allUsers.length === 0 ? (
+              <p className="text-center text-gray-500 py-8">No users registered yet</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b-2 border-gray-200 text-left">
+                      <th className="pb-3 pr-4 text-gray-600 font-semibold">Name</th>
+                      <th className="pb-3 pr-4 text-gray-600 font-semibold">Email</th>
+                      <th className="pb-3 pr-4 text-gray-600 font-semibold">Role</th>
+                      <th className="pb-3 pr-4 text-gray-600 font-semibold">Phone</th>
+                      <th className="pb-3 pr-4 text-gray-600 font-semibold">Joined</th>
+                      <th className="pb-3 text-gray-600 font-semibold">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {allUsers.map((u) => (
+                      <tr key={u._id} className="hover:bg-gray-50">
+                        <td className="py-3 pr-4 font-semibold text-gray-900">{u.name}</td>
+                        <td className="py-3 pr-4 text-gray-600">{u.email}</td>
+                        <td className="py-3 pr-4">
+                          <span className={'px-2 py-1 rounded-full text-xs font-semibold capitalize ' + getRoleBadge(u.role)}>
+                            {u.role}
+                          </span>
+                        </td>
+                        <td className="py-3 pr-4 text-gray-600">{u.phone || 'N/A'}</td>
+                        <td className="py-3 pr-4 text-gray-500">{new Date(u.createdAt).toLocaleDateString()}</td>
+                        <td className="py-3">
+                          <span className={'px-2 py-1 rounded-full text-xs font-semibold ' +
+                            (u.isApproved || u.role === 'donor' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700')}>
+                            {u.isApproved || u.role === 'donor' ? 'Active' : 'Pending'}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── DONORS TAB ── */}
         {activeTab === 'donors' && (
           <div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
             <h3 className="text-2xl font-bold text-gray-900 mb-6">All Registered Donors</h3>
@@ -354,6 +480,7 @@ const AdminDashboard = () => {
           </div>
         )}
 
+        {/* ── NGOs TAB ── */}
         {activeTab === 'ngos' && (
           <div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
             <h3 className="text-2xl font-bold text-gray-900 mb-6">All Registered NGOs</h3>
@@ -384,6 +511,7 @@ const AdminDashboard = () => {
           </div>
         )}
 
+        {/* ── VOLUNTEERS TAB ── */}
         {activeTab === 'volunteers' && (
           <div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
             <h3 className="text-2xl font-bold text-gray-900 mb-6">All Registered Volunteers</h3>
@@ -403,7 +531,6 @@ const AdminDashboard = () => {
                       <p className="flex items-center gap-1"><FaEnvelope className="text-gray-400" />{vol.email}</p>
                       <p className="flex items-center gap-1"><FaPhone className="text-gray-400" />{vol.phone || 'N/A'}</p>
                       <p className="flex items-center gap-1"><FaMapMarkerAlt className="text-gray-400" />{vol.address || 'N/A'}</p>
-                      <p className="text-gray-600">Skills: {vol.skills || 'Not specified'}</p>
                       <p className="text-gray-400 text-xs">Joined: {new Date(vol.createdAt).toLocaleDateString()}</p>
                     </div>
                     {renderDocs(vol.documents)}

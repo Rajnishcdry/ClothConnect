@@ -207,11 +207,21 @@ const deactivateUser = async (req, res) => {
 // -----------------------------------------------
 const getStats = async (req, res) => {
   try {
+    const Donation = require('../models/Donation');
+
+    // User stats
     const totalDonors = await User.countDocuments({ role: 'donor' });
     const totalNGOs = await User.countDocuments({ role: 'ngo', isApproved: true });
     const totalVolunteers = await User.countDocuments({ role: 'volunteer', isApproved: true });
     const pendingNGOs = await User.countDocuments({ role: 'ngo', isApproved: false });
     const pendingVolunteers = await User.countDocuments({ role: 'volunteer', isApproved: false });
+
+    // Donation stats
+    const totalDonations = await Donation.countDocuments();
+    const pendingDonations = await Donation.countDocuments({ status: 'Pending' });
+    const scheduledDonations = await Donation.countDocuments({ status: 'Scheduled' });
+    const collectedDonations = await Donation.countDocuments({ status: 'Collected' });
+    const deliveredDonations = await Donation.countDocuments({ status: 'Delivered' });
 
     return res.status(200).json({
       message: 'Stats fetched successfully',
@@ -222,6 +232,11 @@ const getStats = async (req, res) => {
         pendingNGOs,
         pendingVolunteers,
         totalUsers: totalDonors + totalNGOs + totalVolunteers,
+        totalDonations,
+        pendingDonations,
+        scheduledDonations,
+        collectedDonations,
+        deliveredDonations,
       },
     });
 
