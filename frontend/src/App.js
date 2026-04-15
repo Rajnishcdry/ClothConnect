@@ -17,6 +17,8 @@ import DonationDetails from './pages/NGO/DonationDetails';
 import VolunteerDashboard from './pages/Volunteer/VolunteerDashboard';
 import CampaignsPage from './pages/Campaigns/CampaignsPage';
 import PaymentSuccess from './pages/Campaigns/PaymentSuccess';
+import ForgotPassword from './pages/Auth/ForgotPassword';
+import ResetPassword from './pages/Auth/ResetPassword';
 
 
 
@@ -38,6 +40,8 @@ function App() {
             <Route path="/volunteer/dashboard" element={<VolunteerDashboard />} />
             <Route path="/campaigns" element={<CampaignsPage />} />
             <Route path="/campaigns/payment-success" element={<PaymentSuccess />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password/:token" element={<ResetPassword />} />
 
           </Routes>
           <ToastContainer

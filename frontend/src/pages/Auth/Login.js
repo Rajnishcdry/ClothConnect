@@ -145,16 +145,26 @@ const Login = () => {
 
             </form>
 
-            {/* Register Link */}
-            <div className="mt-6 text-center">
-              <p className="text-gray-600">
-                Don't have an account?{' '}
-                <Link to="/register" className="text-purple-600 font-semibold hover:text-purple-700 transition">
-                  Create one now
-                </Link>
-              </p>
-            </div>
-          </div>
+</div>
+            {/* Forgot Password Link */}
+<div className="mt-4 text-center">
+  <Link
+    to="/forgot-password"
+    className="text-sm text-purple-600 hover:text-purple-700 transition font-medium"
+  >
+    Forgot your password?
+  </Link>
+</div>
+
+{/* Register Link */}
+<div className="mt-4 text-center">
+  <p className="text-gray-600">
+    Don't have an account?{' '}
+    <Link to="/register" className="text-purple-600 font-semibold hover:text-purple-700 transition">
+      Create one now
+    </Link>
+  </p>
+</div>
 
           {/* Back to Home */}
           <div className="text-center mt-6">

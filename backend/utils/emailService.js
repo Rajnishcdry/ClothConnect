@@ -278,6 +278,36 @@ const sendTaskAcceptedEmail = async (volunteerEmail, volunteerName, taskTitle, t
   return await sendEmail(volunteerEmail, 'ClothConnect - Task Accepted Confirmation', emailWrapper(content));
 };
 
+// ── 10. Forgot Password Reset Link ──
+const sendPasswordResetEmail = async (userEmail, userName, resetLink) => {
+  const content = `
+    <h2 style="color: #1f2937; margin-bottom: 10px;">Password Reset Request</h2>
+    <p style="color: #4b5563;">Dear <strong>${userName}</strong>,</p>
+    <p style="color: #4b5563;">
+      We received a request to reset your ClothConnect account password.
+      Click the button below to reset your password.
+    </p>
+    <div style="background-color: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; border-radius: 6px; margin: 20px 0;">
+      <p style="color: #92400e; margin: 0; font-weight: bold;">⚠️ Important</p>
+      <p style="color: #92400e; margin: 8px 0 0 0;">
+        This link will expire in <strong>15 minutes</strong>. 
+        If you did not request a password reset, please ignore this email.
+      </p>
+    </div>
+    <div style="text-align: center; margin: 25px 0;">
+      <a href="${resetLink}" 
+         style="background-color: #7c3aed; color: white; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">
+        Reset My Password
+      </a>
+    </div>
+    <p style="color: #4b5563; font-size: 13px;">
+      If the button does not work, copy and paste this link into your browser:<br/>
+      <a href="${resetLink}" style="color: #7c3aed;">${resetLink}</a>
+    </p>
+  `;
+  return await sendEmail(userEmail, 'ClothConnect - Password Reset Request', emailWrapper(content));
+};
+
 module.exports = {
   sendNGORegistrationEmail,
   sendNGOApprovedEmail,
@@ -288,4 +318,5 @@ module.exports = {
   sendPickupScheduledEmail,
   sendDonationDeliveredEmail,
   sendTaskAcceptedEmail,
+  sendPasswordResetEmail, 
 };
