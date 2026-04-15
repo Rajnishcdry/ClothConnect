@@ -161,20 +161,19 @@ const completeTask = async (req, res) => {
     }
 
     // ── Check if task date has passed ──
-    // Volunteer cannot mark complete before the scheduled task date
-    const taskDate = new Date(task.taskDate);
-    const today = new Date();
+const taskDate = new Date(task.taskDate);
+const today = new Date();
 
-    // Set both to start of day for fair comparison
-    taskDate.setHours(0, 0, 0, 0);
-    today.setHours(0, 0, 0, 0);
+// Use UTC dates to avoid timezone issues
+const taskDateUTC = Date.UTC(taskDate.getFullYear(), taskDate.getMonth(), taskDate.getDate());
+const todayUTC = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
 
-    if (today < taskDate) {
-      return res.status(400).json({
-        message: 'You cannot mark this task as completed before the task date (' +
-          new Date(task.taskDate).toLocaleDateString() + ').',
-      });
-    }
+if (todayUTC < taskDateUTC) {
+  return res.status(400).json({
+    message: 'You cannot mark this task as completed before the task date (' +
+      taskDate.toLocaleDateString('en-GB') + ').',
+  });
+}
 
     task.status = 'Completed';
     task.completedAt = new Date();
