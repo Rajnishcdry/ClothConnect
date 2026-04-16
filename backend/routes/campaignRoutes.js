@@ -21,7 +21,7 @@ router.get('/payment-verify', protect, verifyPayment);
 
 // NGO routes
 router.post('/', protect, authorizeRoles('ngo'), createCampaign);
-router.get('/:id/transactions', protect, authorizeRoles('ngo'), getCampaignTransactions);
+router.get('/:id/transactions', protect, getCampaignTransactions);
 router.post('/:id/initiate', protect, initiatePayment);
 router.post('/:id/donate', protect, donateToCampaign);
 
