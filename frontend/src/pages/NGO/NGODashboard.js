@@ -929,6 +929,31 @@ const NGODashboard = () => {
                           <p className="font-bold text-green-600">Rs. {campaign.collectedAmount.toLocaleString()}</p>
                         </div>
                       </div>
+                      {/* View Transactions Button */}
+<button
+  onClick={async () => {
+    try {
+      const res = await axios.get(
+        'http://localhost:5000/api/campaigns/' + campaign._id + '/transactions',
+        { headers: { Authorization: 'Bearer ' + token } }
+      );
+      const txList = res.data.transactions;
+      if (txList.length === 0) {
+        toast.info('No transactions yet for this campaign');
+      } else {
+        const summary = txList.map(tx =>
+          (tx.donor?.name || 'Anonymous') + ' — Rs. ' + tx.amount
+        ).join('\n');
+        alert('Transaction History:\n\n' + summary);
+      }
+    } catch (err) {
+      toast.error('Failed to load transactions');
+    }
+  }}
+  className="mt-3 w-full border border-pink-300 text-pink-600 hover:bg-pink-50 font-semibold py-2 rounded-lg transition text-sm flex items-center justify-center gap-2"
+>
+  View Transactions
+</button>
                     </div>
                   </div>
                 ))}
