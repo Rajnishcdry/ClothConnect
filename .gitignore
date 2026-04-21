@@ -15,3 +15,17 @@ npm-debug.log*
 # OS files
 .DS_Store
 Thumbs.db
+
+
+# Editor files
+.vscode/
+*.suo
+*.ntvs*
+
+# Coverage reports
+coverage/
+
+# Temporary files
+*.tmp
+*.temp
+dist/
