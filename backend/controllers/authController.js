@@ -255,7 +255,6 @@ const forgotPassword = async (req, res) => {
 // -----------------------------------------------
 // @route   POST /api/auth/reset-password/:token
 // @desc    Reset password using token
-// @access  Public
 // -----------------------------------------------
 const resetPassword = async (req, res) => {
   try {
