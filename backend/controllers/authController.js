@@ -5,15 +5,14 @@ const crypto = require('crypto');
 const { sendPasswordResetEmail } = require('../utils/emailService');
 
 
-// Add this at the top of authController.js
 const {
   sendNGORegistrationEmail,
   sendVolunteerRegistrationEmail,
 } = require('../utils/emailService');
 
-// -----------------------------------------------
+
 // Helper function to generate JWT token
-// -----------------------------------------------
+
 const generateToken = (id, role) => {
   return jwt.sign(
     { id, role },
@@ -29,8 +28,7 @@ const generateToken = (id, role) => {
 // @desc    Register a new user
 // @access  Public
 // -----------------------------------------------
-// In your register function, find where you create the user
-// and add document processing like this
+
 
 const register = async (req, res) => {
   try {

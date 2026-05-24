@@ -2,7 +2,6 @@
 const User = require('../models/User');
 
 
-// Add at the top of adminController.js
 const {
   sendNGOApprovedEmail,
   sendNGORejectedEmail,
@@ -31,11 +30,10 @@ const getAllUsers = async (req, res) => {
   }
 };
 
-// -----------------------------------------------
 // @route   GET /api/admin/pending-ngos
 // @desc    Get all NGOs waiting for approval
 // @access  Admin only
-// -----------------------------------------------
+
 const getPendingNGOs = async (req, res) => {
   try {
     const pendingNGOs = await User.find({
