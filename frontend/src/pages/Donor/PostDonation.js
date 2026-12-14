@@ -1,3 +1,4 @@
+import { API_URL } from '../../config';
 import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
@@ -115,7 +116,7 @@ const PostDonation = () => {
         data.append('images', file);
       });
 
-      const response = await fetch('http://localhost:5000/api/donations', {
+      const response = await fetch(API_URL + '/api/donations', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,

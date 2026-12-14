@@ -98,7 +98,7 @@ const sendNGOApprovedEmail = async (ngoEmail, ngoName, organizationName) => {
       </p>
     </div>
     <div style="text-align: center; margin: 25px 0;">
-      <a href="http://localhost:3000/login" 
+      <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/login" 
          style="background-color: #7c3aed; color: white; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">
         Login to Dashboard
       </a>
@@ -168,7 +168,7 @@ const sendVolunteerApprovedEmail = async (volunteerEmail, volunteerName) => {
       </p>
     </div>
     <div style="text-align: center; margin: 25px 0;">
-      <a href="http://localhost:3000/login" 
+      <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/login" 
          style="background-color: #7c3aed; color: white; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">
         Login to Dashboard
       </a>
@@ -243,7 +243,7 @@ const sendDonationDeliveredEmail = async (donorEmail, donorName, donationTitle) 
       We hope you will continue to donate and make a difference!
     </p>
     <div style="text-align: center; margin: 25px 0;">
-      <a href="http://localhost:3000/donor/post-donation" 
+      <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/donor/post-donation" 
          style="background-color: #7c3aed; color: white; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">
         Donate Again
       </a>

@@ -1,3 +1,4 @@
+import { API_URL } from '../../config';
 import React, { useEffect, useContext } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
@@ -22,7 +23,7 @@ const PaymentSuccess = () => {
       const transaction_id = searchParams.get('transaction_id');
 
       await axios.get(
-        'http://localhost:5000/api/campaigns/payment-verify?' +
+        API_URL + '/api/campaigns/payment-verify?' +
         'pidx=' + pidx +
         '&purchase_order_id=' + purchase_order_id +
         '&amount=' + amount +

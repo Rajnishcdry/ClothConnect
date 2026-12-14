@@ -1,3 +1,4 @@
+import { API_URL } from '../../config';
 import React, { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -39,10 +40,10 @@ const AdminDashboard = () => {
   const fetchData = async () => {
     try {
       const [statsRes, ngosRes, volunteersRes, usersRes] = await Promise.all([
-        axios.get('http://localhost:5000/api/admin/stats', { headers: { Authorization: 'Bearer ' + token } }),
-        axios.get('http://localhost:5000/api/admin/pending-ngos', { headers: { Authorization: 'Bearer ' + token } }),
-        axios.get('http://localhost:5000/api/admin/pending-volunteers', { headers: { Authorization: 'Bearer ' + token } }),
-        axios.get('http://localhost:5000/api/admin/all-users', { headers: { Authorization: 'Bearer ' + token } }),
+        axios.get(API_URL + '/api/admin/stats', { headers: { Authorization: 'Bearer ' + token } }),
+        axios.get(API_URL + '/api/admin/pending-ngos', { headers: { Authorization: 'Bearer ' + token } }),
+        axios.get(API_URL + '/api/admin/pending-volunteers', { headers: { Authorization: 'Bearer ' + token } }),
+        axios.get(API_URL + '/api/admin/all-users', { headers: { Authorization: 'Bearer ' + token } }),
       ]);
       setStats(statsRes.data.stats);
       setPendingNGOs(ngosRes.data.pendingNGOs);
@@ -58,7 +59,7 @@ const AdminDashboard = () => {
   const handleApprove = async (userId) => {
     setActionLoading(userId);
     try {
-      const res = await axios.put('http://localhost:5000/api/admin/approve/' + userId, {}, { headers: { Authorization: 'Bearer ' + token } });
+      const res = await axios.put(API_URL + '/api/admin/approve/' + userId, {}, { headers: { Authorization: 'Bearer ' + token } });
       toast.success(res.data.message);
       fetchData();
     } catch (error) {
@@ -72,7 +73,7 @@ const AdminDashboard = () => {
     if (!window.confirm('Are you sure you want to reject this user?')) return;
     setActionLoading(userId);
     try {
-      const res = await axios.put('http://localhost:5000/api/admin/reject/' + userId, {}, { headers: { Authorization: 'Bearer ' + token } });
+      const res = await axios.put(API_URL + '/api/admin/reject/' + userId, {}, { headers: { Authorization: 'Bearer ' + token } });
       toast.success(res.data.message);
       fetchData();
     } catch (error) {

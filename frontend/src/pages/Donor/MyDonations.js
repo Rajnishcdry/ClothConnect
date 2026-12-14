@@ -1,3 +1,4 @@
+import { API_URL } from '../../config';
 import React, { useContext, useEffect, useState } from 'react';
 import { generateDonorCertificate } from '../../utils/generateCertificate';
 import { AuthContext } from '../../context/AuthContext';
@@ -37,7 +38,7 @@ const MyDonations = () => {
 
   const fetchDonations = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/donations/my-donations', {
+      const response = await axios.get(API_URL + '/api/donations/my-donations', {
         headers: { Authorization: `Bearer ${token}` }
       });
       setDonations(response.data.donations);
@@ -66,7 +67,7 @@ const MyDonations = () => {
     setEditLoading(true);
     try {
       await axios.put(
-        `http://localhost:5000/api/donations/${editingDonation._id}`,
+        `${API_URL}/api/donations/${editingDonation._id}`,
         editForm,
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -85,7 +86,7 @@ const MyDonations = () => {
     setDeletingId(donationId);
     try {
       await axios.delete(
-        `http://localhost:5000/api/donations/${donationId}`,
+        `${API_URL}/api/donations/${donationId}`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       toast.success('Donation deleted successfully!');

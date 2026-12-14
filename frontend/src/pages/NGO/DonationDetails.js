@@ -1,3 +1,4 @@
+import { API_URL } from '../../config';
 import React, { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import { useNavigate, useParams, Link } from 'react-router-dom';
@@ -31,7 +32,7 @@ const DonationDetails = () => {
 
   const fetchDonation = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/donations/' + id, {
+      const response = await axios.get(API_URL + '/api/donations/' + id, {
         headers: { Authorization: 'Bearer ' + token }
       });
       setDonation(response.data.donation);
@@ -52,7 +53,7 @@ const DonationDetails = () => {
     setScheduling(true);
     try {
       await axios.put(
-        'http://localhost:5000/api/donations/' + id + '/schedule',
+        API_URL + '/api/donations/' + id + '/schedule',
         { scheduledPickupDate: scheduleDate },
         { headers: { Authorization: 'Bearer ' + token } }
       );
@@ -70,7 +71,7 @@ const DonationDetails = () => {
     setUpdatingStatus(true);
     try {
       await axios.put(
-        'http://localhost:5000/api/donations/' + id + '/status',
+        API_URL + '/api/donations/' + id + '/status',
         { status: newStatus },
         { headers: { Authorization: 'Bearer ' + token } }
       );

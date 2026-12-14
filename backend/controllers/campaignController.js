@@ -1,7 +1,7 @@
 // backend/controllers/campaignController.js
-const Campaign = require('../models/Campaign');
-const Transaction = require('../models/Transaction');
-const axios = require('axios');
+const Campaign = require("../models/Campaign");
+const Transaction = require("../models/Transaction");
+const axios = require("axios");
 
 // -----------------------------------------------
 // @route   POST /api/campaigns
@@ -13,11 +13,15 @@ const createCampaign = async (req, res) => {
     const { title, description, targetAmount, endDate } = req.body;
 
     if (!title || !description || !targetAmount || !endDate) {
-      return res.status(400).json({ message: 'Please fill all required fields.' });
+      return res
+        .status(400)
+        .json({ message: "Please fill all required fields." });
     }
 
     if (targetAmount < 100) {
-      return res.status(400).json({ message: 'Target amount must be at least Rs. 100.' });
+      return res
+        .status(400)
+        .json({ message: "Target amount must be at least Rs. 100." });
     }
 
     const campaign = new Campaign({
@@ -31,13 +35,12 @@ const createCampaign = async (req, res) => {
     await campaign.save();
 
     return res.status(201).json({
-      message: 'Campaign created successfully!',
+      message: "Campaign created successfully!",
       campaign,
     });
-
   } catch (error) {
-    console.error('Create Campaign Error:', error.message);
-    return res.status(500).json({ message: 'Server error. Please try again.' });
+    console.error("Create Campaign Error:", error.message);
+    return res.status(500).json({ message: "Server error. Please try again." });
   }
 };
 
@@ -48,15 +51,14 @@ const createCampaign = async (req, res) => {
 // -----------------------------------------------
 const getAllCampaigns = async (req, res) => {
   try {
-    const campaigns = await Campaign.find({ status: 'Active' })
-      .populate('createdBy', 'name organizationName')
+    const campaigns = await Campaign.find({ status: "Active" })
+      .populate("createdBy", "name organizationName")
       .sort({ createdAt: -1 });
 
     return res.status(200).json({ campaigns });
-
   } catch (error) {
-    console.error('Get Campaigns Error:', error.message);
-    return res.status(500).json({ message: 'Server error. Please try again.' });
+    console.error("Get Campaigns Error:", error.message);
+    return res.status(500).json({ message: "Server error. Please try again." });
   }
 };
 
@@ -72,15 +74,15 @@ const initiatePayment = async (req, res) => {
 
     const campaign = await Campaign.findById(campaignId);
     if (!campaign) {
-      return res.status(404).json({ message: 'Campaign not found.' });
+      return res.status(404).json({ message: "Campaign not found." });
     }
 
     // Initiate payment with Khalti
     const response = await axios.post(
-      'https://dev.khalti.com/api/v2/epayment/initiate/',
+      "https://dev.khalti.com/api/v2/epayment/initiate/",
       {
-        return_url: 'http://localhost:3000/campaigns/payment-success',
-        website_url: 'http://localhost:3000',
+        return_url: `${process.env.FRONTEND_URL || "http://localhost:3000"}/campaigns/payment-success`,
+        website_url: process.env.FRONTEND_URL || "http://localhost:3000",
         amount: amount, // in paisa
         purchase_order_id: campaignId,
         purchase_order_name: campaign.title,
@@ -91,19 +93,21 @@ const initiatePayment = async (req, res) => {
       },
       {
         headers: {
-          Authorization: 'Key ' + process.env.KHALTI_SECRET_KEY,
+          Authorization: "Key " + process.env.KHALTI_SECRET_KEY,
         },
-      }
+      },
     );
 
     return res.status(200).json({
       payment_url: response.data.payment_url,
       pidx: response.data.pidx,
     });
-
   } catch (error) {
-    console.error('Initiate Payment Error:', error.response?.data || error.message);
-    return res.status(500).json({ message: 'Failed to initiate payment.' });
+    console.error(
+      "Initiate Payment Error:",
+      error.response?.data || error.message,
+    );
+    return res.status(500).json({ message: "Failed to initiate payment." });
   }
 };
 
@@ -118,16 +122,16 @@ const verifyPayment = async (req, res) => {
 
     // Verify with Khalti
     const response = await axios.post(
-      'https://dev.khalti.com/api/v2/epayment/lookup/',
+      "https://dev.khalti.com/api/v2/epayment/lookup/",
       { pidx },
       {
         headers: {
-          Authorization: 'Key ' + process.env.KHALTI_SECRET_KEY,
+          Authorization: "Key " + process.env.KHALTI_SECRET_KEY,
         },
-      }
+      },
     );
 
-    if (response.data.status === 'Completed') {
+    if (response.data.status === "Completed") {
       const amountInNPR = amount / 100;
 
       // Find campaign and update
@@ -141,28 +145,32 @@ const verifyPayment = async (req, res) => {
             campaign: purchase_order_id,
             amount: amountInNPR,
             khaltiToken: pidx,
-            khaltiTransactionId: transaction_id || '',
-            status: 'Completed',
+            khaltiTransactionId: transaction_id || "",
+            status: "Completed",
           });
           await transaction.save();
 
           campaign.collectedAmount += amountInNPR;
           campaign.supporterCount += 1;
           if (campaign.collectedAmount >= campaign.targetAmount) {
-            campaign.status = 'Fulfilled';
+            campaign.status = "Fulfilled";
           }
           await campaign.save();
         }
       }
 
-      return res.status(200).json({ message: 'Payment verified successfully!' });
+      return res
+        .status(200)
+        .json({ message: "Payment verified successfully!" });
     } else {
-      return res.status(400).json({ message: 'Payment not completed.' });
+      return res.status(400).json({ message: "Payment not completed." });
     }
-
   } catch (error) {
-    console.error('Verify Payment Error:', error.response?.data || error.message);
-    return res.status(500).json({ message: 'Payment verification failed.' });
+    console.error(
+      "Verify Payment Error:",
+      error.response?.data || error.message,
+    );
+    return res.status(500).json({ message: "Payment verification failed." });
   }
 };
 // -----------------------------------------------
@@ -172,14 +180,14 @@ const verifyPayment = async (req, res) => {
 // -----------------------------------------------
 const getNGOCampaigns = async (req, res) => {
   try {
-    const campaigns = await Campaign.find({ createdBy: req.user.id })
-      .sort({ createdAt: -1 });
+    const campaigns = await Campaign.find({ createdBy: req.user.id }).sort({
+      createdAt: -1,
+    });
 
     return res.status(200).json({ campaigns });
-
   } catch (error) {
-    console.error('Get NGO Campaigns Error:', error.message);
-    return res.status(500).json({ message: 'Server error. Please try again.' });
+    console.error("Get NGO Campaigns Error:", error.message);
+    return res.status(500).json({ message: "Server error. Please try again." });
   }
 };
 
@@ -194,32 +202,36 @@ const donateToCampaign = async (req, res) => {
     const campaignId = req.params.id;
 
     if (!token || !amount) {
-      return res.status(400).json({ message: 'Payment token and amount are required.' });
+      return res
+        .status(400)
+        .json({ message: "Payment token and amount are required." });
     }
 
     // Find campaign
     const campaign = await Campaign.findById(campaignId);
     if (!campaign) {
-      return res.status(404).json({ message: 'Campaign not found.' });
+      return res.status(404).json({ message: "Campaign not found." });
     }
 
-    if (campaign.status !== 'Active') {
-      return res.status(400).json({ message: 'This campaign is no longer active.' });
+    if (campaign.status !== "Active") {
+      return res
+        .status(400)
+        .json({ message: "This campaign is no longer active." });
     }
 
     // Verify payment with Khalti API
     // Amount in Khalti is in paisa (1 NPR = 100 paisa)
     const verifyResponse = await axios.post(
-  'https://dev.khalti.com/api/v2/payment/verify/',
+      "https://dev.khalti.com/api/v2/payment/verify/",
       {
         token: token,
         amount: amount, // amount in paisa
       },
       {
         headers: {
-          Authorization: 'Key ' + process.env.KHALTI_SECRET_KEY,
+          Authorization: "Key " + process.env.KHALTI_SECRET_KEY,
         },
-      }
+      },
     );
 
     // If verification successful
@@ -233,8 +245,8 @@ const donateToCampaign = async (req, res) => {
         campaign: campaignId,
         amount: amountInNPR,
         khaltiToken: token,
-        khaltiTransactionId: verifyResponse.data.idx || '',
-        status: 'Completed',
+        khaltiTransactionId: verifyResponse.data.idx || "",
+        status: "Completed",
       });
 
       await transaction.save();
@@ -245,27 +257,28 @@ const donateToCampaign = async (req, res) => {
 
       // Check if campaign is fulfilled
       if (campaign.collectedAmount >= campaign.targetAmount) {
-        campaign.status = 'Fulfilled';
+        campaign.status = "Fulfilled";
       }
 
       await campaign.save();
 
       return res.status(200).json({
-        message: 'Payment successful! Thank you for your donation.',
+        message: "Payment successful! Thank you for your donation.",
         transaction,
         campaign,
       });
     }
-
   } catch (error) {
-    console.error('Donate Error:', error.message);
+    console.error("Donate Error:", error.message);
 
     // If Khalti verification failed
     if (error.response && error.response.status === 400) {
-      return res.status(400).json({ message: 'Payment verification failed. Please try again.' });
+      return res
+        .status(400)
+        .json({ message: "Payment verification failed. Please try again." });
     }
 
-    return res.status(500).json({ message: 'Server error. Please try again.' });
+    return res.status(500).json({ message: "Server error. Please try again." });
   }
 };
 
@@ -277,14 +290,13 @@ const donateToCampaign = async (req, res) => {
 const getCampaignTransactions = async (req, res) => {
   try {
     const transactions = await Transaction.find({ campaign: req.params.id })
-      .populate('donor', 'name email')
+      .populate("donor", "name email")
       .sort({ createdAt: -1 });
 
     return res.status(200).json({ transactions });
-
   } catch (error) {
-    console.error('Get Transactions Error:', error.message);
-    return res.status(500).json({ message: 'Server error. Please try again.' });
+    console.error("Get Transactions Error:", error.message);
+    return res.status(500).json({ message: "Server error. Please try again." });
   }
 };
 

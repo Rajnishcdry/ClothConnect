@@ -1,3 +1,4 @@
+import { API_URL } from '../../config';
 import React, { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
@@ -26,7 +27,7 @@ const DonorDashboard = () => {
 
   const fetchStats = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/donations/my-donations', {
+      const response = await axios.get(API_URL + '/api/donations/my-donations', {
         headers: { Authorization: `Bearer ${token}` }
       });
       const donations = response.data.donations;

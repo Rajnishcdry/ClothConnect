@@ -1,3 +1,4 @@
+import { API_URL } from '../../config';
 import React, { useContext, useEffect, useState } from 'react';
 import { generateVolunteerCertificate } from '../../utils/generateCertificate';
 import { AuthContext } from '../../context/AuthContext';
@@ -34,10 +35,10 @@ const VolunteerDashboard = () => {
   const fetchTasks = async () => {
     try {
       const [availableRes, myRes] = await Promise.all([
-        axios.get('http://localhost:5000/api/tasks/available', {
+        axios.get(API_URL + '/api/tasks/available', {
           headers: { Authorization: 'Bearer ' + token }
         }),
-        axios.get('http://localhost:5000/api/tasks/my-tasks', {
+        axios.get(API_URL + '/api/tasks/my-tasks', {
           headers: { Authorization: 'Bearer ' + token }
         }),
       ]);
@@ -54,7 +55,7 @@ const VolunteerDashboard = () => {
     setAcceptingId(taskId);
     try {
       await axios.put(
-        'http://localhost:5000/api/tasks/' + taskId + '/accept',
+        API_URL + '/api/tasks/' + taskId + '/accept',
         {},
         { headers: { Authorization: 'Bearer ' + token } }
       );
@@ -73,7 +74,7 @@ const VolunteerDashboard = () => {
     setCompletingId(taskId);
     try {
       await axios.put(
-        'http://localhost:5000/api/tasks/' + taskId + '/complete',
+        API_URL + '/api/tasks/' + taskId + '/complete',
         {},
         { headers: { Authorization: 'Bearer ' + token } }
       );

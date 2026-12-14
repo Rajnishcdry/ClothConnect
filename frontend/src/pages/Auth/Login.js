@@ -1,3 +1,4 @@
+import { API_URL } from '../../config';
 import React, { useState, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -33,7 +34,7 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const res = await axios.post('http://localhost:5000/api/auth/login', formData);
+      const res = await axios.post(API_URL + '/api/auth/login', formData);
       
       // Save to context and localStorage
       login(res.data.token, res.data.user);

@@ -1,3 +1,4 @@
+import { API_URL } from '../../config';
 import React, { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
@@ -34,7 +35,7 @@ const CampaignsPage = () => {
 
   const fetchCampaigns = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/campaigns', {
+      const response = await axios.get(API_URL + '/api/campaigns', {
         headers: { Authorization: 'Bearer ' + token }
       });
       setCampaigns(response.data.campaigns);
@@ -52,7 +53,7 @@ const CampaignsPage = () => {
     setTransactionsLoading(true);
     try {
       const response = await axios.get(
-        'http://localhost:5000/api/campaigns/' + campaign._id + '/transactions',
+        API_URL + '/api/campaigns/' + campaign._id + '/transactions',
         { headers: { Authorization: 'Bearer ' + token } }
       );
       setTransactions(response.data.transactions || []);
@@ -73,7 +74,7 @@ const CampaignsPage = () => {
   setDonatingId(campaign._id);
   try {
     const response = await axios.post(
-      'http://localhost:5000/api/campaigns/' + campaign._id + '/initiate',
+      API_URL + '/api/campaigns/' + campaign._id + '/initiate',
       { amount: amount * 100 }, // convert to paisa for Khalti
       { headers: { Authorization: 'Bearer ' + token } }
     );

@@ -1,3 +1,4 @@
+import { API_URL } from '../../config';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
@@ -17,7 +18,7 @@ const ForgotPassword = () => {
     }
     setLoading(true);
     try {
-      await axios.post('http://localhost:5000/api/auth/forgot-password', { email });
+      await axios.post(API_URL + '/api/auth/forgot-password', { email });
       setSent(true);
     } catch (error) {
       toast.error(error.response?.data?.message || 'Something went wrong. Please try again.');

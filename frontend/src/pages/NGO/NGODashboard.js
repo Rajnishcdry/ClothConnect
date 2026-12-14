@@ -1,3 +1,4 @@
+import { API_URL } from '../../config';
 import React, { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
@@ -67,7 +68,7 @@ const NGODashboard = () => {
 
   const fetchData = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/donations/available/all', {
+      const response = await axios.get(API_URL + '/api/donations/available/all', {
         headers: { Authorization: 'Bearer ' + token }
       });
       const allDonations = response.data.donations;
@@ -87,7 +88,7 @@ const NGODashboard = () => {
 
   const fetchTasks = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/tasks/ngo-tasks', {
+      const response = await axios.get(API_URL + '/api/tasks/ngo-tasks', {
         headers: { Authorization: 'Bearer ' + token }
       });
       setTasks(response.data.tasks);
@@ -100,7 +101,7 @@ const NGODashboard = () => {
 
   const fetchCampaigns = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/campaigns/ngo', {
+      const response = await axios.get(API_URL + '/api/campaigns/ngo', {
         headers: { Authorization: 'Bearer ' + token }
       });
       setCampaigns(response.data.campaigns);
@@ -115,7 +116,7 @@ const NGODashboard = () => {
     e.preventDefault();
     setCreatingTask(true);
     try {
-      await axios.post('http://localhost:5000/api/tasks', taskForm, {
+      await axios.post(API_URL + '/api/tasks', taskForm, {
         headers: { Authorization: 'Bearer ' + token }
       });
       toast.success('Task created successfully!');
@@ -133,7 +134,7 @@ const NGODashboard = () => {
     if (!window.confirm('Are you sure you want to delete this task?')) return;
     setDeletingTaskId(taskId);
     try {
-      await axios.delete('http://localhost:5000/api/tasks/' + taskId, {
+      await axios.delete(API_URL + '/api/tasks/' + taskId, {
         headers: { Authorization: 'Bearer ' + token }
       });
       toast.success('Task deleted successfully!');
@@ -149,7 +150,7 @@ const NGODashboard = () => {
     e.preventDefault();
     setCreatingCampaign(true);
     try {
-      await axios.post('http://localhost:5000/api/campaigns', campaignForm, {
+      await axios.post(API_URL + '/api/campaigns', campaignForm, {
         headers: { Authorization: 'Bearer ' + token }
       });
       toast.success('Campaign created successfully!');
@@ -934,7 +935,7 @@ const NGODashboard = () => {
   onClick={async () => {
     try {
       const res = await axios.get(
-        'http://localhost:5000/api/campaigns/' + campaign._id + '/transactions',
+        API_URL + '/api/campaigns/' + campaign._id + '/transactions',
         { headers: { Authorization: 'Bearer ' + token } }
       );
       const txList = res.data.transactions;

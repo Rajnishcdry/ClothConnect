@@ -1,3 +1,4 @@
+import { API_URL } from '../../config';
 import React, { useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -30,7 +31,7 @@ const ResetPassword = () => {
     setLoading(true);
     try {
       await axios.post(
-        `http://localhost:5000/api/auth/reset-password/${token}`,
+        `${API_URL}/api/auth/reset-password/${token}`,
         { password }
       );
       toast.success('Password reset successful! Please login with your new password.');
